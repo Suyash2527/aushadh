@@ -16,13 +16,7 @@ export interface CsvParseResult {
   errors: CsvRowError[];
 }
 
-const REQUIRED_COLUMNS = [
-  "facility_id",
-  "medicine_id",
-  "batch_id",
-  "qty",
-  "expiry_date",
-] as const;
+const REQUIRED_COLUMNS = ["facility_id", "medicine_id", "batch_id", "qty", "expiry_date"] as const;
 
 type ColumnIndexMap = Record<(typeof REQUIRED_COLUMNS)[number], number>;
 
@@ -59,8 +53,8 @@ function parseHeader(headerLine: string): ColumnIndexMap | string {
   const batchIdx = columns.indexOf("batch_id");
   const qtyIdx = columns.indexOf("qty");
   const expiryIdx = columns.indexOf("expiry_date");
-  const missing = REQUIRED_COLUMNS.find((_, idx) =>
-    [facilityIdx, medicineIdx, batchIdx, qtyIdx, expiryIdx][idx] === -1,
+  const missing = REQUIRED_COLUMNS.find(
+    (_, idx) => [facilityIdx, medicineIdx, batchIdx, qtyIdx, expiryIdx][idx] === -1,
   );
   if (missing !== undefined) {
     return `Missing required column: ${missing}`;

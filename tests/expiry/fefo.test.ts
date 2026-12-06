@@ -14,8 +14,22 @@ describe("simulateFefo", () => {
     expect(result.usableStock).toBe(19);
     expect(result.totalExpiringUnused).toBe(1);
     expect(result.batches).toEqual([
-      { batchId: "B-EARLY", qty: 10, unitsUsed: 9, unitsExpiringUnused: 1, expiryDate: "2026-12-04", daysToExpiry: 3 },
-      { batchId: "B-LATE", qty: 10, unitsUsed: 10, unitsExpiringUnused: 0, expiryDate: "2026-12-11", daysToExpiry: 10 },
+      {
+        batchId: "B-EARLY",
+        qty: 10,
+        unitsUsed: 9,
+        unitsExpiringUnused: 1,
+        expiryDate: "2026-12-04",
+        daysToExpiry: 3,
+      },
+      {
+        batchId: "B-LATE",
+        qty: 10,
+        unitsUsed: 10,
+        unitsExpiringUnused: 0,
+        expiryDate: "2026-12-11",
+        daysToExpiry: 10,
+      },
     ]);
   });
 

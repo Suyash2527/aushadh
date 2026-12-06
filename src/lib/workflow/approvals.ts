@@ -1,7 +1,4 @@
-import {
-  REJECTION_REASON_MAX_LENGTH,
-  REJECTION_REASON_MIN_LENGTH,
-} from "../constants";
+import { REJECTION_REASON_MAX_LENGTH, REJECTION_REASON_MIN_LENGTH } from "../constants";
 import { AppError } from "../errors";
 import type { TransferProposal } from "../redistribution/proposal";
 
@@ -35,10 +32,7 @@ export interface TransitionInput {
   reason?: string;
 }
 
-const TRANSITION_MAP: Record<
-  TransferStatus,
-  Partial<Record<ApprovalAction, TransferStatus>>
-> = {
+const TRANSITION_MAP: Record<TransferStatus, Partial<Record<ApprovalAction, TransferStatus>>> = {
   pending: { approve: "approved", reject: "rejected" },
   approved: { dispatch: "dispatched" },
   rejected: {},
@@ -46,9 +40,7 @@ const TRANSITION_MAP: Record<
 };
 
 /** Initialize all transfer proposals in the pending state with an empty audit log. */
-export function createApprovalState(
-  proposals: readonly TransferProposal[],
-): ApprovalState {
+export function createApprovalState(proposals: readonly TransferProposal[]): ApprovalState {
   const statuses: Record<string, TransferStatus> = {};
   for (const proposal of proposals) {
     statuses[proposal.id] = "pending";
@@ -73,10 +65,7 @@ function validateRejectionReason(reason: string | undefined): string {
 }
 
 /** Apply one pure state transition and append an AuditEntry; throws AppError if illegal. */
-export function transitionTransfer(
-  state: ApprovalState,
-  input: TransitionInput,
-): ApprovalState {
+export function transitionTransfer(state: ApprovalState, input: TransitionInput): ApprovalState {
   const current = state.statuses[input.proposalId];
   if (current === undefined) {
     throw new AppError("NOT_FOUND", `Unknown proposal: ${input.proposalId}`, {
@@ -92,17 +81,13 @@ export function transitionTransfer(
     );
   }
   const cleanReason =
-    input.action === "reject"
-      ? validateRejectionReason(input.reason)
-      : input.reason?.trim();
+    input.action === "reject" ? validateRejectionReason(input.reason) : input.reason?.trim();
   const entry: AuditEntry = {
     at: input.at,
     actor: input.actor.trim(),
     action: input.action,
     proposalId: input.proposalId,
-    ...(cleanReason !== undefined && cleanReason.length > 0
-      ? { reason: cleanReason }
-      : {}),
+    ...(cleanReason !== undefined && cleanReason.length > 0 ? { reason: cleanReason } : {}),
   };
   return {
     statuses: { ...state.statuses, [input.proposalId]: nextStatus },

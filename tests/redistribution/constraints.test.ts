@@ -45,23 +45,42 @@ describe("validateTransferRoute", () => {
   });
 
   it("rejects missing routes, cold-chain violations, expiry in transit, and over-capacity", () => {
-    expect(validateTransferRoute({
-      route: undefined, medicine: COLD_MED, destinationFacility: BASE_FACILITY, batchDaysToExpiry: 10, qty: 5,
-    })).toEqual({ isValid: false, reasons: ["NO_ROUTE"] });
+    expect(
+      validateTransferRoute({
+        route: undefined,
+        medicine: COLD_MED,
+        destinationFacility: BASE_FACILITY,
+        batchDaysToExpiry: 10,
+        qty: 5,
+      }),
+    ).toEqual({ isValid: false, reasons: ["NO_ROUTE"] });
 
-    expect(validateTransferRoute({
-      route: { ...BASE_ROUTE, hasColdChain: false },
-      medicine: COLD_MED,
-      destinationFacility: { ...BASE_FACILITY, hasColdChain: false },
-      batchDaysToExpiry: 1,
-      qty: 40,
-    })).toEqual({
+    expect(
+      validateTransferRoute({
+        route: { ...BASE_ROUTE, hasColdChain: false },
+        medicine: COLD_MED,
+        destinationFacility: { ...BASE_FACILITY, hasColdChain: false },
+        batchDaysToExpiry: 1,
+        qty: 40,
+      }),
+    ).toEqual({
       isValid: false,
-      reasons: ["COLD_CHAIN_ROUTE_REQUIRED", "COLD_CHAIN_FACILITY_REQUIRED", "EXPIRES_IN_TRANSIT", "EXCEEDS_ROUTE_CAPACITY"],
+      reasons: [
+        "COLD_CHAIN_ROUTE_REQUIRED",
+        "COLD_CHAIN_FACILITY_REQUIRED",
+        "EXPIRES_IN_TRANSIT",
+        "EXCEEDS_ROUTE_CAPACITY",
+      ],
     });
 
-    expect(validateTransferRoute({
-      route: BASE_ROUTE, medicine: COLD_MED, destinationFacility: BASE_FACILITY, batchDaysToExpiry: 10, qty: 0,
-    })).toEqual({ isValid: false, reasons: ["INVALID_QTY"] });
+    expect(
+      validateTransferRoute({
+        route: BASE_ROUTE,
+        medicine: COLD_MED,
+        destinationFacility: BASE_FACILITY,
+        batchDaysToExpiry: 10,
+        qty: 0,
+      }),
+    ).toEqual({ isValid: false, reasons: ["INVALID_QTY"] });
   });
 });

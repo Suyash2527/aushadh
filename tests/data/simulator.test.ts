@@ -23,6 +23,8 @@ describe("simulator", () => {
   it("throws AppError when dimensions exceed bounds", () => {
     expect(() => simulateNetwork({ facilityCount: 0, medicineCount: 2 })).toThrow(AppError);
     expect(() => simulateNetwork({ facilityCount: 2, medicineCount: 201 })).toThrow(AppError);
-    expect(() => simulateNetwork({ facilityCount: 2, medicineCount: 2, usageDays: 5 })).toThrow(AppError);
+    expect(() => simulateNetwork({ facilityCount: 2, medicineCount: 2, usageDays: 5 })).toThrow(
+      AppError,
+    );
   });
 });

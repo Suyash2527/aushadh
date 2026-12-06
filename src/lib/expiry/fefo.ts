@@ -29,16 +29,11 @@ interface WorkingBatch {
 }
 
 /** Sort batches earliest-expiry first with deterministic batchId tie-breaking. */
-function buildSortedWorkingBatches(
-  batches: readonly Batch[],
-  asOf: string,
-): WorkingBatch[] {
+function buildSortedWorkingBatches(batches: readonly Batch[], asOf: string): WorkingBatch[] {
   return [...batches]
     .sort((left, right) => {
       const dateCmp = left.expiryDate.localeCompare(right.expiryDate);
-      return dateCmp !== 0
-        ? dateCmp
-        : left.batchId.localeCompare(right.batchId);
+      return dateCmp !== 0 ? dateCmp : left.batchId.localeCompare(right.batchId);
     })
     .map((batch) => {
       const daysToExpiry = diffIsoDays(asOf, batch.expiryDate);
@@ -78,19 +73,12 @@ function consumeOneDay(working: WorkingBatch[], day: number, rate: number): numb
 }
 
 /** Finalize remaining unconsumed units as expired once simulation horizon ends. */
-function toFefoResult(
-  working: WorkingBatch[],
-  hasUsage: boolean,
-): FefoResult {
+function toFefoResult(working: WorkingBatch[], hasUsage: boolean): FefoResult {
   let usableStock = 0;
   let totalExpiringUnused = 0;
   const batches: BatchConsumption[] = working.map((batch) => {
     const expiredUnused = batch.expiredUnused + batch.remaining;
-    const usable = hasUsage
-      ? batch.used
-      : batch.daysToExpiry > 0
-        ? batch.qty
-        : 0;
+    const usable = hasUsage ? batch.used : batch.daysToExpiry > 0 ? batch.qty : 0;
     usableStock += usable;
     totalExpiringUnused += expiredUnused;
     return {
@@ -115,10 +103,7 @@ export function simulateFefo(
   if (forecastDailyUsage <= 0) {
     return toFefoResult(working, false);
   }
-  const maxDays = working.reduce(
-    (limit, batch) => Math.max(limit, batch.daysToExpiry),
-    0,
-  );
+  const maxDays = working.reduce((limit, batch) => Math.max(limit, batch.daysToExpiry), 0);
   for (let day = 0; day < maxDays; day += 1) {
     const remaining = consumeOneDay(working, day, forecastDailyUsage);
     if (remaining <= 0) {

@@ -24,9 +24,10 @@ function donateAlongRoute(params: {
   let need = params.need;
   let cap = params.capRemaining;
   const proposals: TransferProposal[] = [];
-  const batches = [...donor.fefo.batches].sort((a, b) =>
-    (a.unitsExpiringUnused > 0 ? 0 : 1) - (b.unitsExpiringUnused > 0 ? 0 : 1) ||
-    a.expiryDate.localeCompare(b.expiryDate),
+  const batches = [...donor.fefo.batches].sort(
+    (a, b) =>
+      (a.unitsExpiringUnused > 0 ? 0 : 1) - (b.unitsExpiringUnused > 0 ? 0 : 1) ||
+      a.expiryDate.localeCompare(b.expiryDate),
   );
   for (const batch of batches) {
     if (need <= 0 || cap <= 0) break;
@@ -103,7 +104,11 @@ export function matchRedistribution(network: Network): TransferProposal[] {
     }
     const receivers = [...states.values()]
       .filter((state) => state.risk === "critical" || state.risk === "warning")
-      .sort((a, b) => RISK_ORDER[a.risk] - RISK_ORDER[b.risk] || a.daysLeft - b.daysLeft);
+      .sort(
+        (a, b) =>
+          RISK_ORDER[a.risk] - RISK_ORDER[b.risk] ||
+          (a.daysLeft ?? Infinity) - (b.daysLeft ?? Infinity),
+      );
     const routeCap = new Map<string, number>();
     for (const receiver of receivers) {
       proposals.push(

@@ -1,7 +1,14 @@
 import { MAX_FACILITIES, MAX_MEDICINES, MAX_USAGE_DAYS, MIN_USAGE_DAYS } from "../constants";
 import { addIsoDays } from "../dates";
 import { AppError } from "../errors";
-import { type Facility, type Medicine, type Network, NetworkSchema, type Route, type StockRecord } from "../schemas";
+import {
+  type Facility,
+  type Medicine,
+  type Network,
+  NetworkSchema,
+  type Route,
+  type StockRecord,
+} from "../schemas";
 
 /** Configuration for generating a synthetic deterministic supply network. */
 export interface SimulatorOptions {
@@ -117,10 +124,22 @@ export function simulateNetwork(options: SimulatorOptions): Network {
       return {
         facilityId: facility.id,
         medicineId: medicine.id,
-        batches: [{ batchId: `${facility.id}-${medicine.id}-B1`, qty, expiryDate: addIsoDays(asOf, expiryDays) }],
+        batches: [
+          {
+            batchId: `${facility.id}-${medicine.id}-B1`,
+            qty,
+            expiryDate: addIsoDays(asOf, expiryDays),
+          },
+        ],
         dailyUsage: buildDailyUsage(usageDays, baseRate, rng),
       };
     }),
   );
-  return NetworkSchema.parse({ asOf, facilities, medicines, stock, routes: buildRoutes(facilities, rng) });
+  return NetworkSchema.parse({
+    asOf,
+    facilities,
+    medicines,
+    stock,
+    routes: buildRoutes(facilities, rng),
+  });
 }

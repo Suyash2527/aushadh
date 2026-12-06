@@ -13,6 +13,6 @@ describe("format", () => {
     expect(formatDate("2026-12-06")).toContain("06");
     expect(formatDays(1)).toBe("1 day");
     expect(formatDays(4.24)).toBe("4.2 days");
-    expect(formatDays(Infinity)).toBe("No usage");
+    expect(formatDays(null)).toBe("No usage");
   });
 });

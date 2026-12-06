@@ -10,7 +10,17 @@ function buildExpiryNetwork(destUsage: number, localUsage: number): Network {
       { id: "F2", name: "Spoke", district: "D1", hasColdChain: true, kind: "phc" },
     ],
     medicines: [
-      { id: "M1", name: "Drug", form: "tablet", unit: "strip", packSize: 10, leadTimeDays: 5, unitCostInr: 10, isColdChain: false, ven: "essential" },
+      {
+        id: "M1",
+        name: "Drug",
+        form: "tablet",
+        unit: "strip",
+        packSize: 10,
+        leadTimeDays: 5,
+        unitCostInr: 10,
+        isColdChain: false,
+        ven: "essential",
+      },
     ],
     stock: [
       {
@@ -25,7 +35,15 @@ function buildExpiryNetwork(destUsage: number, localUsage: number): Network {
       { facilityId: "F2", medicineId: "M1", batches: [], dailyUsage: Array(7).fill(destUsage) },
     ],
     routes: [
-      { fromId: "F1", toId: "F2", transitHours: 6, distanceKm: 30, capacityUnits: 50, hasColdChain: true, costInr: 200 },
+      {
+        fromId: "F1",
+        toId: "F2",
+        transitHours: 6,
+        distanceKm: 30,
+        capacityUnits: 50,
+        hasColdChain: true,
+        costInr: 200,
+      },
     ],
   });
 }

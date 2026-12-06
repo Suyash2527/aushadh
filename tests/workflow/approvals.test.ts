@@ -71,16 +71,38 @@ describe("approvals workflow", () => {
   it("throws AppError on illegal transitions, bad rejection reasons, and unknown IDs", () => {
     const initial = createApprovalState(SAMPLE_PROPOSALS);
     expect(() =>
-      transitionTransfer(initial, { proposalId: "TR-1", action: "dispatch", actor: "u", at: "2026-12-01" }),
+      transitionTransfer(initial, {
+        proposalId: "TR-1",
+        action: "dispatch",
+        actor: "u",
+        at: "2026-12-01",
+      }),
     ).toThrow(AppError);
     expect(() =>
-      transitionTransfer(initial, { proposalId: "TR-1", action: "reject", actor: "u", at: "2026-12-01", reason: "no" }),
+      transitionTransfer(initial, {
+        proposalId: "TR-1",
+        action: "reject",
+        actor: "u",
+        at: "2026-12-01",
+        reason: "no",
+      }),
     ).toThrow(AppError);
     expect(() =>
-      transitionTransfer(initial, { proposalId: "TR-1", action: "reject", actor: "u", at: "2026-12-01", reason: "x".repeat(201) }),
+      transitionTransfer(initial, {
+        proposalId: "TR-1",
+        action: "reject",
+        actor: "u",
+        at: "2026-12-01",
+        reason: "x".repeat(201),
+      }),
     ).toThrow(AppError);
     expect(() =>
-      transitionTransfer(initial, { proposalId: "MISSING", action: "approve", actor: "u", at: "2026-12-01" }),
+      transitionTransfer(initial, {
+        proposalId: "MISSING",
+        action: "approve",
+        actor: "u",
+        at: "2026-12-01",
+      }),
     ).toThrow(AppError);
   });
 });

@@ -7,20 +7,73 @@ function makeMultiDonorNetwork(): Network {
     asOf: "2026-12-01",
     facilities: [
       { id: "REC", name: "Receiver", district: "D1", hasColdChain: true, kind: "phc" },
-      { id: "DON_CHEAP", name: "Cheap Donor", district: "D1", hasColdChain: true, kind: "hospital" },
-      { id: "DON_EXPENSIVE", name: "Expensive Donor", district: "D2", hasColdChain: true, kind: "chc" },
+      {
+        id: "DON_CHEAP",
+        name: "Cheap Donor",
+        district: "D1",
+        hasColdChain: true,
+        kind: "hospital",
+      },
+      {
+        id: "DON_EXPENSIVE",
+        name: "Expensive Donor",
+        district: "D2",
+        hasColdChain: true,
+        kind: "chc",
+      },
     ],
     medicines: [
-      { id: "M1", name: "Paracetamol", form: "tablet", unit: "strip", packSize: 10, leadTimeDays: 3, unitCostInr: 10, isColdChain: false, ven: "essential" },
+      {
+        id: "M1",
+        name: "Paracetamol",
+        form: "tablet",
+        unit: "strip",
+        packSize: 10,
+        leadTimeDays: 3,
+        unitCostInr: 10,
+        isColdChain: false,
+        ven: "essential",
+      },
     ],
     stock: [
-      { facilityId: "REC", medicineId: "M1", batches: [{ batchId: "R1", qty: 4, expiryDate: "2027-06-01" }], dailyUsage: Array(7).fill(3) },
-      { facilityId: "DON_CHEAP", medicineId: "M1", batches: [{ batchId: "DC1", qty: 35, expiryDate: "2027-06-01" }], dailyUsage: Array(7).fill(2) },
-      { facilityId: "DON_EXPENSIVE", medicineId: "M1", batches: [{ batchId: "DE1", qty: 45, expiryDate: "2027-06-01" }], dailyUsage: Array(7).fill(2) },
+      {
+        facilityId: "REC",
+        medicineId: "M1",
+        batches: [{ batchId: "R1", qty: 4, expiryDate: "2027-06-01" }],
+        dailyUsage: Array(7).fill(3),
+      },
+      {
+        facilityId: "DON_CHEAP",
+        medicineId: "M1",
+        batches: [{ batchId: "DC1", qty: 35, expiryDate: "2027-06-01" }],
+        dailyUsage: Array(7).fill(2),
+      },
+      {
+        facilityId: "DON_EXPENSIVE",
+        medicineId: "M1",
+        batches: [{ batchId: "DE1", qty: 45, expiryDate: "2027-06-01" }],
+        dailyUsage: Array(7).fill(2),
+      },
     ],
     routes: [
-      { fromId: "DON_CHEAP", toId: "REC", transitHours: 4, distanceKm: 25, capacityUnits: 50, hasColdChain: true, costInr: 100 },
-      { fromId: "DON_EXPENSIVE", toId: "REC", transitHours: 6, distanceKm: 50, capacityUnits: 50, hasColdChain: true, costInr: 300 },
+      {
+        fromId: "DON_CHEAP",
+        toId: "REC",
+        transitHours: 4,
+        distanceKm: 25,
+        capacityUnits: 50,
+        hasColdChain: true,
+        costInr: 100,
+      },
+      {
+        fromId: "DON_EXPENSIVE",
+        toId: "REC",
+        transitHours: 6,
+        distanceKm: 50,
+        capacityUnits: 50,
+        hasColdChain: true,
+        costInr: 300,
+      },
     ],
   });
 }
@@ -32,7 +85,12 @@ describe("matchRedistribution", () => {
     const proposals = matchRedistribution(makeMultiDonorNetwork());
     expect(proposals).toHaveLength(2);
     expect(proposals[0]).toMatchObject({ fromId: "DON_CHEAP", toId: "REC", qty: 15, costInr: 100 });
-    expect(proposals[1]).toMatchObject({ fromId: "DON_EXPENSIVE", toId: "REC", qty: 11, costInr: 300 });
+    expect(proposals[1]).toMatchObject({
+      fromId: "DON_EXPENSIVE",
+      toId: "REC",
+      qty: 11,
+      costInr: 300,
+    });
     expect(proposals[0]?.donorDaysAfter).toBeGreaterThanOrEqual(10);
     expect(proposals[1]?.donorDaysAfter).toBeGreaterThanOrEqual(10);
   });

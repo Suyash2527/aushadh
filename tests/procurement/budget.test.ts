@@ -3,11 +3,13 @@ import { allocateBudget } from "../../src/lib/procurement/budget";
 import type { ReorderRecommendation } from "../../src/lib/procurement/reorder";
 
 function makeOrder(
-  overrides: Partial<ReorderRecommendation> & Pick<ReorderRecommendation, "medicineId" | "ven" | "risk" | "estimatedCostInr">,
+  overrides: Partial<ReorderRecommendation> &
+    Pick<ReorderRecommendation, "medicineId" | "ven" | "risk" | "estimatedCostInr">,
 ): ReorderRecommendation {
   return {
     facilityId: "FAC_A",
     daysLeft: 4,
+    hasNoStockoutRisk: false,
     safetyStock: 10,
     reorderPoint: 30,
     orderUpTo: 60,
@@ -20,10 +22,32 @@ function makeOrder(
 describe("allocateBudget", () => {
   it("prioritizes VEN then risk and defers remaining orders with shortfall", () => {
     const orders = [
-      makeOrder({ medicineId: "NON_ESS", ven: "non_essential", risk: "critical", estimatedCostInr: 500 }),
-      makeOrder({ medicineId: "ESS_CRIT", ven: "essential", risk: "critical", estimatedCostInr: 400 }),
-      makeOrder({ medicineId: "VIT_WARN", ven: "vital", risk: "warning", estimatedCostInr: 300, daysLeft: 9 }),
-      makeOrder({ medicineId: "VIT_CRIT", ven: "vital", risk: "critical", estimatedCostInr: 600, daysLeft: 2 }),
+      makeOrder({
+        medicineId: "NON_ESS",
+        ven: "non_essential",
+        risk: "critical",
+        estimatedCostInr: 500,
+      }),
+      makeOrder({
+        medicineId: "ESS_CRIT",
+        ven: "essential",
+        risk: "critical",
+        estimatedCostInr: 400,
+      }),
+      makeOrder({
+        medicineId: "VIT_WARN",
+        ven: "vital",
+        risk: "warning",
+        estimatedCostInr: 300,
+        daysLeft: 9,
+      }),
+      makeOrder({
+        medicineId: "VIT_CRIT",
+        ven: "vital",
+        risk: "critical",
+        estimatedCostInr: 600,
+        daysLeft: 2,
+      }),
     ];
 
     const result = allocateBudget(orders, 1000);

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { approximateErf, assessStockout, classifyRisk, normalCdf } from "../../src/lib/forecast/stockout";
+import {
+  approximateErf,
+  assessStockout,
+  classifyRisk,
+  normalCdf,
+} from "../../src/lib/forecast/stockout";
 
 describe("normalCdf and classifyRisk", () => {
   it("computes erf and standard normal CDF accurately at known quantiles", () => {
@@ -33,13 +38,42 @@ describe("assessStockout", () => {
   });
 
   it("handles zero usage, zero stock, zero spread, and zero lead time", () => {
-    expect(assessStockout({ usableStock: 50, forecastDailyUsage: 0, standardDeviation: 2, leadTimeDays: 5 }))
-      .toEqual({ daysLeft: Infinity, stockoutProbability: 0, risk: "ok" });
-    expect(assessStockout({ usableStock: 0, forecastDailyUsage: 4, standardDeviation: 1, leadTimeDays: 5 }))
-      .toEqual({ daysLeft: 0, stockoutProbability: 1, risk: "critical" });
-    expect(assessStockout({ usableStock: 10, forecastDailyUsage: 3, standardDeviation: 0, leadTimeDays: 4 }))
-      .toEqual({ daysLeft: 10 / 3, stockoutProbability: 1, risk: "critical" });
-    expect(assessStockout({ usableStock: 10, forecastDailyUsage: 2, standardDeviation: 1, leadTimeDays: 0 }))
-      .toEqual({ daysLeft: 5, stockoutProbability: 0, risk: "ok" });
+    expect(
+      assessStockout({
+        usableStock: 50,
+        forecastDailyUsage: 0,
+        standardDeviation: 2,
+        leadTimeDays: 5,
+      }),
+    ).toEqual({ daysLeft: null, hasNoStockoutRisk: true, stockoutProbability: 0, risk: "ok" });
+    expect(
+      assessStockout({
+        usableStock: 0,
+        forecastDailyUsage: 4,
+        standardDeviation: 1,
+        leadTimeDays: 5,
+      }),
+    ).toEqual({ daysLeft: 0, hasNoStockoutRisk: false, stockoutProbability: 1, risk: "critical" });
+    expect(
+      assessStockout({
+        usableStock: 10,
+        forecastDailyUsage: 3,
+        standardDeviation: 0,
+        leadTimeDays: 4,
+      }),
+    ).toEqual({
+      daysLeft: 10 / 3,
+      hasNoStockoutRisk: false,
+      stockoutProbability: 1,
+      risk: "critical",
+    });
+    expect(
+      assessStockout({
+        usableStock: 10,
+        forecastDailyUsage: 2,
+        standardDeviation: 1,
+        leadTimeDays: 0,
+      }),
+    ).toEqual({ daysLeft: 5, hasNoStockoutRisk: false, stockoutProbability: 0, risk: "ok" });
   });
 });

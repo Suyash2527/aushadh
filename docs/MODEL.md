@@ -26,7 +26,7 @@ All mathematical formulas, inputs, and parameter sources used in `src/lib`.
 
 ## 3. Stockout Risk & Probability (`src/lib/forecast/stockout.ts`)
 
-- **Days Left**: $\text{daysLeft} = \frac{S_{\text{usable}}}{\hat{\mu}}$ ($\infty$ when $\hat{\mu} = 0$).
+- **Days Left**: $\text{daysLeft} = \frac{S_{\text{usable}}}{\hat{\mu}}$ (`null` with `hasNoStockoutRisk: true` when $\hat{\mu} = 0$, preventing `Infinity` → `null` serialization ambiguity).
 - **Lead-Time Stockout Probability**:
   - Formula: $P_{\text{stockout}} = 1 - \Phi\left(\frac{S_{\text{usable}} - \hat{\mu} L}{\sigma \sqrt{L}}\right)$, where $\Phi(z) = \frac{1}{2}\left(1 + \operatorname{erf}\left(\frac{z}{\sqrt{2}}\right)\right)$.
   - Approximation for $\operatorname{erf}(x)$: Abramowitz & Stegun, *Handbook of Mathematical Functions*, Formula 7.1.26 ($p = 0.3275911$, $a_1 \dots a_5$).
@@ -57,6 +57,20 @@ All mathematical formulas, inputs, and parameter sources used in `src/lib`.
 - **Order-Up-To Target**: $S_{\text{target}} = \hat{\mu} (L + R) + SS$, where $R = 14$ days (`REVIEW_PERIOD_DAYS = 14`, **assumption**: biweekly review cycle).
 - **Order Quantity**:
   - $Q_{\text{raw}} = \max\left(0,\; S_{\text{target}} - (S_{\text{usable}} + \text{approvedInboundTransfers} - \text{unitsExpiringBeforeArrival})\right)$.
+  - Note: $S_{\text{usable}}$ from FEFO already excludes local units expiring unused, so `unitsExpiringBeforeArrival` must not re-subtract FEFO expiry.
   - Rounded UP to integer multiples of `packSize`: $\lceil Q_{\text{raw}} / \text{packSize} \rceil \times \text{packSize}$.
-- **Order-By Date**: $\text{asOf} + \max(0, \lfloor \text{daysLeft} - L \rfloor)$.
+- **Order-By Date**: $\text{asOf} + \max(0, \lfloor \text{daysLeft} - L \rfloor)$ (`null` when `hasNoStockoutRisk` is true).
 - **Budget Allocation** (`budget.ts`): Greedy allocation in strict VEN priority (`vital` > `essential` > `non_essential`), then risk (`critical` > `warning` > `ok`), marking remaining orders `deferred` with `shortfallInr`.
+
+## 6. Unified Network Analysis Pipeline (`src/lib/analysis/`)
+
+- **`analyzeNetwork(network, options?)`** (`network.ts`): Runs the deterministic pipeline in order:
+  1. `forecastConsumption` per facility-medicine stock record;
+  2. `simulateFefo` to separate `usableStock` from `expiringUnits`;
+  3. `assessStockout` for `daysLeft`, `hasNoStockoutRisk`, `probability`, and `risk`;
+  4. `suggestExpiryActions` per expiring batch;
+  5. `matchRedistribution` across valid routes and donor safety floors;
+  6. `computeReorder` per row counting only approved inbound transfers (`approvedProposalIds`) without double-counting FEFO expiry;
+  7. `allocateBudget` against optional `budgetInr` (defaults to full requirement when omitted);
+  8. Aggregates `totals`: `criticalCount`, `warningCount`, `unitsAtRiskOfExpiry`, `unitsSavedByProposals`, `totalOrderCostInr`, and `totalDeferredCostInr`.
+- **What-If Engine (`scenario-change.ts`)**: Applies `demand_change` ($\text{dailyUsage} \times (1 + \text{percent}/100)$), `route_closed` (removes directed route), or `lead_time_change` (updates medicine `leadTimeDays`) immutably so `analyzeNetwork` produces deterministic `before` and `after` results.

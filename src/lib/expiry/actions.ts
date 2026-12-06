@@ -70,7 +70,12 @@ function classifyBatchAction(ctx: CandidateContext, localRate: number): ExpiryAc
   }
   const targetFacilityId = findTransferTarget(ctx);
   if (targetFacilityId !== undefined) {
-    return { ...base, action: "transfer", reasonCode: "TRANSFER_SURPLUS_TO_DEMAND", targetFacilityId };
+    return {
+      ...base,
+      action: "transfer",
+      reasonCode: "TRANSFER_SURPLUS_TO_DEMAND",
+      targetFacilityId,
+    };
   }
   if (localRate > 0) {
     return { ...base, action: "use_first", reasonCode: "PRIORITISE_FEFO_DISPENSING" };

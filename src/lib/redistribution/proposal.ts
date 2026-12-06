@@ -16,8 +16,8 @@ export interface TransferProposal {
   costInr: number;
   receiverDaysBefore: number;
   receiverDaysAfter: number;
-  donorDaysBefore: number;
-  donorDaysAfter: number;
+  donorDaysBefore: number | null;
+  donorDaysAfter: number | null;
   unitsSavedFromExpiry: number;
   reasons: string[];
 }
@@ -29,7 +29,7 @@ export interface FacilityStockState {
   floor: number;
   batches: Batch[];
   fefo: FefoResult;
-  daysLeft: number;
+  daysLeft: number | null;
   risk: RiskTier;
 }
 
@@ -76,7 +76,7 @@ export function buildFacilityState(params: {
 /** Recompute FEFO and daysLeft after mutating a facility's batches. */
 export function refreshFacilityState(state: FacilityStockState, asOf: string): void {
   state.fefo = simulateFefo(state.batches, state.rate, asOf);
-  state.daysLeft = state.rate <= 0 ? Infinity : state.fefo.usableStock / state.rate;
+  state.daysLeft = state.rate <= 0 ? null : state.fefo.usableStock / state.rate;
 }
 
 /** Execute one validated batch transfer and record the TransferProposal. */
@@ -91,7 +91,7 @@ export function applyBatchTransfer(params: {
 }): TransferProposal | undefined {
   const { donor, receiver, medicine, route, batch, qty, asOf } = params;
   const donorBefore = donor.daysLeft;
-  const receiverBefore = receiver.daysLeft;
+  const receiverBefore = receiver.daysLeft ?? 0;
   const usableBefore = receiver.fefo.usableStock;
   const donorBatch = donor.batches.find((item) => item.batchId === batch.batchId);
   if (donorBatch === undefined || donorBatch.qty < qty) return undefined;
@@ -115,7 +115,7 @@ export function applyBatchTransfer(params: {
     transitHours: route.transitHours,
     costInr: route.costInr,
     receiverDaysBefore: receiverBefore,
-    receiverDaysAfter: receiver.daysLeft,
+    receiverDaysAfter: receiver.daysLeft ?? 0,
     donorDaysBefore: donorBefore,
     donorDaysAfter: donor.daysLeft,
     unitsSavedFromExpiry: saved,

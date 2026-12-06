@@ -16,7 +16,8 @@ export interface ReorderInput {
   ven: VenCategory;
   risk: RiskTier;
   usableStock: number;
-  daysLeft: number;
+  daysLeft: number | null;
+  hasNoStockoutRisk?: boolean;
   approvedInboundTransfers?: number;
   unitsExpiringBeforeArrival?: number;
   reviewDays?: number;
@@ -28,7 +29,8 @@ export interface ReorderRecommendation {
   medicineId: string;
   ven: VenCategory;
   risk: RiskTier;
-  daysLeft: number;
+  daysLeft: number | null;
+  hasNoStockoutRisk: boolean;
   safetyStock: number;
   reorderPoint: number;
   orderUpTo: number;
@@ -46,34 +48,32 @@ export function roundUpToPackSize(rawQty: number, packSize: number): number {
   return Math.ceil(rawQty / safePack) * safePack;
 }
 
-/** Compute safety stock, reorder point, order-up-to level, order qty, and order-by date. */
+/** Compute reorder targets and pack-rounded qty; FEFO usableStock already excludes local expiry so unitsExpiringBeforeArrival must not double-count FEFO waste. */
 export function computeReorder(input: ReorderInput): ReorderRecommendation {
   const reviewDays = input.reviewDays ?? REVIEW_PERIOD_DAYS;
   const zScore = Z_SCORE_BY_VEN[input.ven];
-  const safetyStock =
-    zScore * input.standardDeviation * Math.sqrt(Math.max(0, input.leadTimeDays));
-  const reorderPoint =
-    input.forecastDailyUsage * input.leadTimeDays + safetyStock;
-  const orderUpTo =
-    input.forecastDailyUsage * (input.leadTimeDays + reviewDays) + safetyStock;
+  const safetyStock = zScore * input.standardDeviation * Math.sqrt(Math.max(0, input.leadTimeDays));
+  const reorderPoint = input.forecastDailyUsage * input.leadTimeDays + safetyStock;
+  const orderUpTo = input.forecastDailyUsage * (input.leadTimeDays + reviewDays) + safetyStock;
   const inbound = input.approvedInboundTransfers ?? 0;
   const expiringBeforeArrival = input.unitsExpiringBeforeArrival ?? 0;
   const netPosition = input.usableStock + inbound - expiringBeforeArrival;
   const rawOrderQty = Math.max(0, orderUpTo - netPosition);
   const orderQty = roundUpToPackSize(rawOrderQty, input.packSize);
   const estimatedCostInr = orderQty * input.unitCostInr;
-  const orderBy = Number.isFinite(input.daysLeft)
-    ? addIsoDays(
-        input.asOf,
-        Math.max(0, Math.floor(input.daysLeft - input.leadTimeDays)),
-      )
-    : null;
+  const hasNoStockoutRisk =
+    input.hasNoStockoutRisk ?? (input.daysLeft === null || !Number.isFinite(input.daysLeft));
+  const orderBy =
+    input.daysLeft !== null && Number.isFinite(input.daysLeft)
+      ? addIsoDays(input.asOf, Math.max(0, Math.floor(input.daysLeft - input.leadTimeDays)))
+      : null;
   return {
     facilityId: input.facilityId,
     medicineId: input.medicineId,
     ven: input.ven,
     risk: input.risk,
-    daysLeft: input.daysLeft,
+    daysLeft: hasNoStockoutRisk ? null : input.daysLeft,
+    hasNoStockoutRisk,
     safetyStock,
     reorderPoint,
     orderUpTo,

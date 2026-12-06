@@ -29,8 +29,8 @@ export function formatDate(isoDate: string): string {
 }
 
 /** Format a day count into a readable duration label. */
-export function formatDays(days: number): string {
-  if (!Number.isFinite(days)) {
+export function formatDays(days: number | null): string {
+  if (days === null || !Number.isFinite(days)) {
     return "No usage";
   }
   const rounded = Math.round(days * 10) / 10;

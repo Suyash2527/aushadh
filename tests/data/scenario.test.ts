@@ -16,9 +16,15 @@ describe("default scenario brief assertions", () => {
         .find((r) => r.facilityId === fac && r.medicineId === med)
         ?.batches.reduce((total, b) => total + b.qty, 0);
 
-    expect([sumQty("FAC_A", "MED_X"), sumQty("FAC_A", "MED_Y"), sumQty("FAC_A", "MED_Z")]).toEqual([5, 80, 20]);
-    expect([sumQty("FAC_B", "MED_X"), sumQty("FAC_B", "MED_Y"), sumQty("FAC_B", "MED_Z")]).toEqual([100, 10, 15]);
-    expect([sumQty("FAC_C", "MED_X"), sumQty("FAC_C", "MED_Y"), sumQty("FAC_C", "MED_Z")]).toEqual([20, 15, 120]);
+    expect([sumQty("FAC_A", "MED_X"), sumQty("FAC_A", "MED_Y"), sumQty("FAC_A", "MED_Z")]).toEqual([
+      5, 80, 20,
+    ]);
+    expect([sumQty("FAC_B", "MED_X"), sumQty("FAC_B", "MED_Y"), sumQty("FAC_B", "MED_Z")]).toEqual([
+      100, 10, 15,
+    ]);
+    expect([sumQty("FAC_C", "MED_X"), sumQty("FAC_C", "MED_Y"), sumQty("FAC_C", "MED_Z")]).toEqual([
+      20, 15, 120,
+    ]);
   });
 
   it("ensures A runs out of X in ~4 days, B has surplus X, and part of B's X expires", () => {

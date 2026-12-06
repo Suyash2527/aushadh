@@ -13,7 +13,8 @@ export interface StockoutInput {
 
 /** Stockout horizon, probability, and risk tier output. */
 export interface StockoutAssessment {
-  daysLeft: number;
+  daysLeft: number | null;
+  hasNoStockoutRisk: boolean;
   stockoutProbability: number;
   risk: RiskTier;
 }
@@ -24,8 +25,7 @@ export function approximateErf(value: number): number {
   const absValue = Math.abs(value);
   const { a1, a2, a3, a4, a5, p } = ABRAMOWITZ_STEGUN_ERF;
   const term = 1 / (1 + p * absValue);
-  const polynomial =
-    ((((a5 * term + a4) * term + a3) * term + a2) * term + a1) * term;
+  const polynomial = ((((a5 * term + a4) * term + a3) * term + a2) * term + a1) * term;
   const magnitude = 1 - polynomial * Math.exp(-absValue * absValue);
   return sign * magnitude;
 }
@@ -48,27 +48,31 @@ export function classifyRisk(daysLeft: number, leadTimeDays: number): RiskTier {
 
 /** Compute days left, lead-time stockout probability, and risk tier. */
 export function assessStockout(input: StockoutInput): StockoutAssessment {
-  const { usableStock, forecastDailyUsage, standardDeviation, leadTimeDays } =
-    input;
+  const { usableStock, forecastDailyUsage, standardDeviation, leadTimeDays } = input;
   if (forecastDailyUsage <= 0) {
-    return { daysLeft: Infinity, stockoutProbability: 0, risk: "ok" };
+    return {
+      daysLeft: null,
+      hasNoStockoutRisk: true,
+      stockoutProbability: 0,
+      risk: "ok",
+    };
   }
   const safeStock = Math.max(0, usableStock);
   const daysLeft = safeStock / forecastDailyUsage;
   const risk = classifyRisk(daysLeft, leadTimeDays);
   if (safeStock <= 0) {
-    return { daysLeft: 0, stockoutProbability: 1, risk };
+    return { daysLeft: 0, hasNoStockoutRisk: false, stockoutProbability: 1, risk };
   }
   if (leadTimeDays <= 0) {
-    return { daysLeft, stockoutProbability: 0, risk };
+    return { daysLeft, hasNoStockoutRisk: false, stockoutProbability: 0, risk };
   }
   const leadDemandMean = forecastDailyUsage * leadTimeDays;
   const leadDemandSpread = standardDeviation * Math.sqrt(leadTimeDays);
   if (leadDemandSpread <= 0) {
     const prob = safeStock < leadDemandMean ? 1 : 0;
-    return { daysLeft, stockoutProbability: prob, risk };
+    return { daysLeft, hasNoStockoutRisk: false, stockoutProbability: prob, risk };
   }
   const zScore = (safeStock - leadDemandMean) / leadDemandSpread;
   const stockoutProbability = Math.min(1, Math.max(0, 1 - normalCdf(zScore)));
-  return { daysLeft, stockoutProbability, risk };
+  return { daysLeft, hasNoStockoutRisk: false, stockoutProbability, risk };
 }

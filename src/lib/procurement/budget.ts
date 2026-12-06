@@ -28,10 +28,7 @@ const RISK_PRIORITY: Record<RiskTier, number> = {
 };
 
 /** Sort orders by VEN priority, then risk tier, then lowest daysLeft. */
-function compareOrders(
-  left: ReorderRecommendation,
-  right: ReorderRecommendation,
-): number {
+function compareOrders(left: ReorderRecommendation, right: ReorderRecommendation): number {
   const venCmp = VEN_PRIORITY[left.ven] - VEN_PRIORITY[right.ven];
   if (venCmp !== 0) {
     return venCmp;
@@ -40,7 +37,7 @@ function compareOrders(
   if (riskCmp !== 0) {
     return riskCmp;
   }
-  const daysCmp = left.daysLeft - right.daysLeft;
+  const daysCmp = (left.daysLeft ?? Infinity) - (right.daysLeft ?? Infinity);
   return daysCmp !== 0
     ? daysCmp
     : `${left.facilityId}:${left.medicineId}`.localeCompare(
@@ -54,9 +51,7 @@ export function allocateBudget(
   budgetInr: number,
 ): BudgetAllocationResult {
   const safeBudget = Math.max(0, budgetInr);
-  const sorted = recommendations
-    .filter((item) => item.orderQty > 0)
-    .sort(compareOrders);
+  const sorted = recommendations.filter((item) => item.orderQty > 0).sort(compareOrders);
   let remaining = safeBudget;
   let totalRequiredInr = 0;
   let totalFundedInr = 0;

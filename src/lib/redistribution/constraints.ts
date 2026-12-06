@@ -26,11 +26,8 @@ export interface RouteValidationResult {
 }
 
 /** Validate whether a batch quantity can safely move along a route. */
-export function validateTransferRoute(
-  input: RouteValidationInput,
-): RouteValidationResult {
-  const { route, medicine, destinationFacility, batchDaysToExpiry, qty } =
-    input;
+export function validateTransferRoute(input: RouteValidationInput): RouteValidationResult {
+  const { route, medicine, destinationFacility, batchDaysToExpiry, qty } = input;
   if (route === undefined) {
     return { isValid: false, reasons: ["NO_ROUTE"] };
   }
