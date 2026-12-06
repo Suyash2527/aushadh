@@ -26,8 +26,8 @@ describe("fallback text a district pharmacist reads", () => {
       "Transfer 12 strips of Amoxicillin 500mg from CHC B to District Hospital A.",
     );
     expect(text).not.toMatch(IDS);
-    expect(buildFallbackAsk(analysis, names, "q").answer).not.toMatch(IDS);
-    expect(buildFallbackAsk(analysis, names, "q").answer).toContain("Insulin Glargine at CHC B");
+    expect(buildFallbackAsk(analysis, names).answer).not.toMatch(IDS);
+    expect(buildFallbackAsk(analysis, names).answer).toContain("Insulin Glargine at CHC B");
   });
 
   it("uses plain counts, whole units and no double full stops", () => {

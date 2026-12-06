@@ -4,93 +4,125 @@
 
 **Live:** https://aushadh-320835628255.asia-south1.run.app
 
-Aushadh (औषध, "medicine") is built for a district pharmacist who looks after a hospital, community health centres and primary health centres. It answers four questions every morning:
+Aushadh (औषध, "medicine") is built for a district pharmacist responsible for a hospital, community health centres and primary health centres.
+
+## Chosen vertical
+
+**Healthcare: medicine supply intelligence for public health facilities.**
+
+In a district, one facility runs out of a medicine while another a few hours away holds the same medicine until it expires. Stock is tracked facility by facility, orders are placed after shelves are empty, and nobody sees the whole network. Aushadh puts the network on one screen and answers four questions every morning:
 
 1. Where will a medicine run out, and how sure are we?
 2. Which batches will expire before they are dispensed?
 3. Which facility can safely send stock to which, within expiry, cold-chain and route limits?
 4. What must be ordered, by when, and what fits in the budget?
 
-## The brief's example, solved
+## Approach and logic
 
-The challenge describes three facilities and three medicines. Aushadh loads that example as its default data ("Brief example (A, B, C)"): Medicine X is Amoxicillin 500mg, Y is Insulin Glargine and Z is ORS Sachet.
+The numbers come from tested, deterministic code. The AI explains them; it never computes them.
 
-| Finding | What Aushadh shows |
-| --- | --- |
-| Facility A runs out of Medicine X in about 4 days | District Hospital A, Amoxicillin: **4.2 days left, critical** |
-| Part of Facility B's stock of X will expire | CHC B batch B-X-1: **28 strips will expire unused** |
-| Proposed transfer | **CHC B → District Hospital A, 12 strips**, 4 h transit, ₹400. A goes from 4.2 to 14.2 days, and the 12 strips no longer expire |
-| Constraint respected | Insulin cannot go to PHC C on a route without cold chain, so no such transfer is proposed |
+```
+network snapshot ──► forecast ──► FEFO expiry ──► redistribution ──► procurement ──► analysis
+                                                                                        │
+                       Gemini brief / answers / what-if (grounded, with fallback) ◄─────┘
+```
 
-Each proposal waits for an authorised person to approve or reject it, and every decision is written to an audit log. Approved transfers count as incoming stock, so the order plan recalculates (₹30,190 → ₹29,740 after the first approval in the example).
+`analyzeNetwork` (`src/lib/analysis/network.ts`) runs these steps in order, and every screen and every AI prompt uses its single result, so the numbers always agree.
 
-## Features
-
-| Area | What it does | Where |
+| Step | Method | Code |
 | --- | --- | --- |
-| Stockout prediction | Exponential moving average plus trend over daily usage; probability of running out before resupply from a normal model of lead-time demand | `src/lib/forecast/` |
-| Expiry intelligence | Day-by-day first-expiry-first-out simulation; each at-risk batch gets an action: transfer, use first, or return to supplier | `src/lib/expiry/` |
-| Smart redistribution | Donors keep a floor of lead time + 7 days; routes checked for cold chain, transit + 24 h before expiry, and route capacity; cheapest valid route wins | `src/lib/redistribution/` |
-| Procurement planning | Safety stock by VEN class, reorder point, order-up-to level with a 14-day review, rounded to packs, net of approved transfers; budget allocated vital first | `src/lib/procurement/` |
-| Approval workflow | Proposed → approved / rejected → dispatched, with reasons and an audit log | `src/lib/workflow/` |
-| AI decision support | Gemini writes the situation brief, answers questions and explains what-if scenarios; every number it writes is checked against the analysis | `src/lib/ai/` |
-| Data in | Brief example, a seeded simulated district network, or a CSV import | `src/lib/data/` |
+| Forecast | Exponential moving average (α = 0.3) plus least-squares trend over daily usage; sample standard deviation for spread | `src/lib/forecast/consumption.ts` |
+| Stockout risk | P(run out before resupply) = 1 − Φ((stock − μL)/(σ√L)); critical if days left ≤ lead time, warning if ≤ 2 × lead time | `src/lib/forecast/stockout.ts` |
+| Expiry | Day-by-day first-expiry-first-out simulation; units left in a batch on its expiry date are "expiring unused"; each such batch gets an action: transfer, use first, or return to supplier | `src/lib/expiry/` |
+| Redistribution | Each facility keeps a floor of rate × (lead time + 7 days). Facilities below it receive from facilities above it, most urgent first, by the cheapest valid route, using stock that would expire first. A route is valid only if it exists, has cold chain when the medicine needs it, delivers at least 24 h before the batch expires, and has capacity | `src/lib/redistribution/` |
+| Procurement | Safety stock z × σ × √L with z = 2.33 / 1.65 / 1.28 for vital / essential / non-essential; order up to lead time + 14-day review + safety stock, net of approved incoming transfers, rounded to packs; budget funds vital first | `src/lib/procurement/` |
+| Approval | Proposed → approved → dispatched, or rejected with a reason; every decision logged | `src/lib/workflow/approvals.ts` |
 
-## How the AI is kept honest
+**Keeping the AI honest** (`src/lib/ai/`):
 
-- **The numbers come from code, not the model.** Forecasts, transfers and orders are computed deterministically. Gemini only explains them.
-- **Grounding check.** Every number in a Gemini sentence must appear in the analysis it was given; a sentence with an unknown number is dropped.
-- **Structured output.** Gemini answers against a response schema, and the reply is validated again with zod.
-- **Prompt-injection guard.** User text is sanitised and wrapped in `<data>` tags that the system instruction marks as untrusted.
-- **Always works.** If Gemini is not configured, times out (10 s) or fails validation, a deterministic brief built from the same analysis is shown, labelled as such.
+- Gemini (`gemini-2.5-flash`) receives a compact digest of the analysis with names, and answers against a response schema; the reply is validated again with zod.
+- Every number in a Gemini sentence must exist in the digest, or the sentence is dropped.
+- User text is sanitised and wrapped in `<data>` tags that the system instruction marks as untrusted.
+- If Gemini is not configured, times out (10 s) or returns something invalid, a deterministic answer built from the same analysis is shown and labelled as such.
 
-## Tech stack
+## How the solution works
 
-Next.js 16 (App Router) · React 19 · TypeScript (strict) · zod · Google Gen AI SDK (`gemini-2.5-flash`) · Vitest + Testing Library + vitest-axe · ESLint · Prettier · Google Cloud Run.
+The default data is the brief's example: Facilities A, B, C are District Hospital A, CHC B and PHC C; Medicines X, Y, Z are Amoxicillin 500mg, Insulin Glargine and ORS Sachet.
+
+| Tab | What the pharmacist sees and does |
+| --- | --- |
+| **Overview** | "Act now": the three most urgent steps, each opening the right item. KPI tiles. A facility × medicine grid of days left, risk and stockout probability; selecting a cell opens its usage, forecast and batches. A network map of routes and proposed transfers. |
+| **Expiry** | Batches that will expire before use, with a timeline and the suggested action. |
+| **Transfers** | Each proposal with batch, quantity, transit time, cost, and days of stock before and after for both facilities. Approve, reject with a reason, mark dispatched, print a transfer order. Audit log. |
+| **Orders** | What to buy, by when, in packs, in funding priority. Enter a budget to see what is funded and what is deferred. |
+| **Ask** | A Gemini situation brief, questions in plain language, and what-if scenarios: demand change, route closed, supplier lead time change. |
+
+**The brief's example, end to end:**
+
+| Statement in the brief | What Aushadh shows |
+| --- | --- |
+| Facility A runs out of Medicine X in about 4 days | District Hospital A, Amoxicillin: 4.2 days left, critical |
+| Part of Facility B's Medicine X will expire | CHC B batch B-X-1: 28 strips will expire unused |
+| Propose a transfer | CHC B → District Hospital A, 12 strips of B-X-1, 4 h, ₹400; A goes from 4.2 to 14.2 days, and those strips no longer expire |
+| Respect constraints | Insulin Glargine is never proposed for the PHC C route without cold chain |
+
+When the pharmacist approves that transfer, it counts as incoming stock and the order plan recalculates (₹30,190 → ₹29,740).
+
+Data can also come from a seeded **simulated district** (up to 30 facilities × 60 medicines) or a **CSV import** (rows validated, errors reported by row number).
+
+## Assumptions
+
+- Daily usage history of at least 7 days is available per facility and medicine.
+- Daily demand is roughly normal and independent from day to day, so lead-time demand has mean μL and spread σ√L.
+- Smoothing 0.3, the 7-day donor buffer, the 24-hour receiving margin and the 14-day review period are stated assumptions, not values fitted to real district data. They live in `src/lib/constants.ts`; the reasoning is in [docs/DECISIONS.md](docs/DECISIONS.md).
+- Routes, transit times, costs and cold-chain capability are known inputs.
+- Stock is counted in whole dispensing units (strips, vials, sachets).
+- Approval happens in the browser session; there are no accounts and no database.
+- Aushadh plans supply. It gives no clinical or prescribing advice.
 
 ## Run locally
 
 ```bash
 npm install
-cp .env.example .env.local   # add GEMINI_API_KEY (optional; fallback works without it)
+cp .env.example .env.local   # add GEMINI_API_KEY (optional; the fallback works without it)
 npm run dev                  # http://localhost:3000
 ```
 
-Quality checks:
-
 ```bash
 npm run verify          # typecheck + lint + format check + tests
-npm run test:coverage   # coverage report
+npm run test:coverage   # 114 tests, 97% statement coverage
+npm run build           # production build
 ```
+
+CI runs the same checks on every push (`.github/workflows/ci.yml`). Deployment is a container on Google Cloud Run, with the Gemini key in Secret Manager.
 
 ## Project structure
 
 ```
 src/
-  app/            page, layout and API routes (analyze, brief, ask, scenario, import, health)
-  components/     UI by tab: overview, expiry, transfers, orders, ask, plus shell and shared
-  hooks/          client state: network, transfers, requests, CSV import
-  lib/            domain logic, pure and framework-free
-    forecast/  expiry/  redistribution/  procurement/  workflow/  analysis/
-    ai/  data/  http/  client/
-  proxy.ts        per-request nonce Content Security Policy
-tests/            mirrors src/lib and src/components
+  app/          page, layout, API routes: analyze, brief, ask, scenario, import, health
+  components/   one folder per tab (overview, expiry, transfers, orders, ask) plus shell and shared
+  hooks/        client state: network and analysis, transfers, requests, CSV import, focus
+  lib/          domain logic, pure and framework-free
+    forecast/ expiry/ redistribution/ procurement/ workflow/ analysis/   the supply engine
+    ai/         prompts, Gemini client, grounding, injection guard, fallback
+    data/       brief example, simulator, CSV parser
+    http/       body limits, rate limit, cache, Content Security Policy
+  proxy.ts      per-request CSP nonce
+tests/          mirrors src
+docs/           design decisions and quality notes
 ```
 
 ## Documentation
 
 | Document | Covers |
 | --- | --- |
-| [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) | Each requirement in the brief and where it is met |
-| [CODE_QUALITY.md](CODE_QUALITY.md) | Structure, rules enforced by tooling, conventions |
-| [TESTING.md](TESTING.md) | Test strategy, what is covered, coverage figures |
-| [SECURITY.md](SECURITY.md) | Threats considered and the controls in place |
-| [ACCESSIBILITY.md](ACCESSIBILITY.md) | Keyboard, screen reader and visual accessibility |
-| [EFFICIENCY.md](EFFICIENCY.md) | Algorithmic cost, caching, rendering, bundle |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Modelling assumptions and why each was chosen |
-
-## Limits
-
-- Analysis runs per request on the data sent; there is no database, so approvals live in the browser session.
-- Forecast parameters (smoothing 0.3, buffer 7 days, review 14 days) are stated assumptions, documented in `src/lib/constants.ts` and `docs/DECISIONS.md`, not values fitted to real district data.
-- Aushadh plans supply. It gives no clinical or prescribing advice.
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Each modelling choice, why, and what it costs |
+| [docs/MODEL.md](docs/MODEL.md) | Every formula in the supply engine, with its inputs and sources |
+| [docs/AI.md](docs/AI.md) | How Gemini is called, prompted, validated and guarded |
+| [docs/PROBLEM_ALIGNMENT.md](docs/PROBLEM_ALIGNMENT.md) | Each requirement in the brief and where it is met |
+| [docs/CODE_QUALITY.md](docs/CODE_QUALITY.md) | Structure, rules enforced by tooling, conventions |
+| [docs/TESTING.md](docs/TESTING.md) | Test strategy and coverage |
+| [SECURITY.md](SECURITY.md) | Threats considered and controls |
+| [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | Keyboard, screen reader and visual accessibility |
+| [docs/EFFICIENCY.md](docs/EFFICIENCY.md) | Measured analysis time, caching, rendering |

@@ -73,7 +73,7 @@ export async function answerNetworkQuestion(
   const key = buildCacheKey("ask", { digest, question: safe.safeText });
   const cached = aiCache.get(key) as AskResponse | undefined;
   if (cached !== undefined) return cached;
-  const fallback = buildFallbackAsk(analysis, names, safe.safeText);
+  const fallback = buildFallbackAsk(analysis, names);
   const raw = await generateStructuredJson({
     prompt: buildAskPrompt(digest, safe.wrapped),
     responseSchema: ASK_GEMINI_SCHEMA,

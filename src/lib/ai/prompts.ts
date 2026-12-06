@@ -136,12 +136,17 @@ export function buildBriefPrompt(digest: NetworkDigest, locale: "en" | "hi"): st
     locale === "hi"
       ? "Write prose in clear Hindi (Devanagari) while keeping facility names, medicine names and numbers exact."
       : "Write prose in clear plain English.";
-  return `${lang} Summarize shortages, causes, up to 5 affected items, and up to 5 actions from:\n<data>${JSON.stringify(digest)}</data>`;
+  const task = "Summarize shortages, causes, up to 5 affected items, and up to 5 actions from:";
+  return `${lang} ${task}\n<data>${JSON.stringify(digest)}</data>`;
 }
 
 /** Build prompt for answering a user supply question grounded in the digest. */
 export function buildAskPrompt(digest: NetworkDigest, wrappedQuestion: string): string {
-  return `Answer the user question using only facts and numbers in the digest. Name facilities and medicines in the answer; put the matching rowId values only in citedRowIds.\nQuestion:\n${wrappedQuestion}\nDigest:\n<data>${JSON.stringify(digest)}</data>`;
+  const task = [
+    "Answer the user question using only facts and numbers in the digest.",
+    "Name facilities and medicines in the answer; put the matching rowId values only in citedRowIds.",
+  ].join(" ");
+  return `${task}\nQuestion:\n${wrappedQuestion}\nDigest:\n<data>${JSON.stringify(digest)}</data>`;
 }
 
 /** Build prompt for explaining deterministic before/after what-if scenario differences. */
@@ -150,5 +155,6 @@ export function buildScenarioPrompt(
   after: NetworkDigest,
   change: ScenarioChange,
 ): string {
-  return `Explain the supply-chain impact of change ${JSON.stringify(change)} comparing before and after digests.\n<data>${JSON.stringify({ before, after })}</data>`;
+  const task = `Explain the supply-chain impact of change ${JSON.stringify(change)}`;
+  return `${task} comparing before and after digests.\n<data>${JSON.stringify({ before, after })}</data>`;
 }

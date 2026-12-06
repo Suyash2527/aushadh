@@ -20,7 +20,7 @@ These run on every `npm run verify` and fail the build when broken.
 
 **TypeScript** (`tsconfig.json`): `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`.
 
-**ESLint** (`eslint.config.mjs`), all as errors:
+**ESLint** (`eslint.config.mjs`): ESLint's recommended rules, `typescript-eslint` recommended, and `eslint-plugin-react-hooks` (Rules of Hooks, dependency arrays, and the React Compiler checks: no ref access during render, no synchronous `setState` inside effects). On top of those, all as errors:
 
 | Rule | Limit |
 | --- | --- |
@@ -35,6 +35,8 @@ These run on every `npm run verify` and fail the build when broken.
 
 **Prettier** (`.prettierrc.json`): one format across `src` and `tests`, 100-character lines.
 
+**CI** (`.github/workflows/ci.yml`): every push runs `npm audit`, typecheck, lint, format check, tests with coverage thresholds, and a production build.
+
 ## Conventions
 
 - **Named constants with a source.** Every tuning number lives in `src/lib/constants.ts` with a comment saying whether it is a standard (z-scores from Silver, Pyke & Thomas; erf approximation from Abramowitz & Stegun 7.1.26) or a stated assumption.
@@ -47,7 +49,7 @@ These run on every `npm run verify` and fail the build when broken.
 
 | Check | Result |
 | --- | --- |
-| TypeScript, ESLint, Prettier | 0 errors, 0 warnings |
+| TypeScript, ESLint (including React hooks rules), Prettier | 0 errors, 0 warnings |
 | Tests | 114 passing in 33 files |
 | Coverage (lib, hooks, components) | 97.4% statements, 85.5% branches, 97.9% functions, 98.5% lines |
 | Unused exports or files (knip) | none |

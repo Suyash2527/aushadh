@@ -1,10 +1,15 @@
+import js from "@eslint/js";
+import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 const config = tseslint.config(
   {
     ignores: [".next/**", "node_modules/**", "coverage/**", "next-env.d.ts"],
   },
+  js.configs.recommended,
   ...tseslint.configs.recommended,
+  // Rules of Hooks, dependency arrays, and the React Compiler checks (refs, setState in effects).
+  reactHooks.configs.flat["recommended-latest"],
   {
     rules: {
       complexity: ["error", 10],

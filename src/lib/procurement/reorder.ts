@@ -48,7 +48,11 @@ export function roundUpToPackSize(rawQty: number, packSize: number): number {
   return Math.ceil(rawQty / safePack) * safePack;
 }
 
-/** Compute reorder targets and pack-rounded qty; FEFO usableStock already excludes local expiry so unitsExpiringBeforeArrival must not double-count FEFO waste. */
+/**
+ * Compute safety stock, reorder point, order-up-to level and a pack-rounded order quantity.
+ * `usableStock` comes from the FEFO simulation and already excludes units that expire locally,
+ * so `unitsExpiringBeforeArrival` must not count that waste a second time.
+ */
 export function computeReorder(input: ReorderInput): ReorderRecommendation {
   const reviewDays = input.reviewDays ?? REVIEW_PERIOD_DAYS;
   const zScore = Z_SCORE_BY_VEN[input.ven];

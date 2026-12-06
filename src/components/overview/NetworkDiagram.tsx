@@ -106,7 +106,8 @@ export function NetworkDiagram(props: {
   const places = new Map(placed.map((p) => [p.id, p]));
   const links = routeLinks(props.routes);
   const uncooled = links.filter((l) => !l.hasColdChain).length;
-  const summary = `${facilities.length} facilities, ${links.length} routes (${uncooled} without cold chain), ${props.proposals.length} proposed transfers.`;
+  const routes = `${links.length} routes (${uncooled} without cold chain)`;
+  const summary = `${facilities.length} facilities, ${routes}, ${props.proposals.length} proposed transfers.`;
 
   return (
     <figure className={styles.diagram}>

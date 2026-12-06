@@ -30,15 +30,20 @@ function transferItems(
   return analysis.proposals
     .filter((p) => statusOf(p.id) === "pending")
     .sort((a, b) => a.receiverDaysBefore - b.receiverDaysBefore)
-    .map((p) => ({
-      key: p.id,
-      kind: "transfer",
-      text: `Approve transfer: ${formatQuantity(p.qty, unitOf(lookup, p.medicineId))} ${lookup.medicineName(p.medicineId)}, ${lookup.facilityName(p.fromId)} → ${lookup.facilityName(p.toId)} (${formatDaysNumber(p.receiverDaysBefore)} → ${formatDays(p.receiverDaysAfter)})`,
-      button: "Review transfer",
-      tab: "transfers",
-      targetId: transferTargetId(p.id),
-      line: `${p.toId}|${p.medicineId}`,
-    }));
+    .map((p) => {
+      const what = `${formatQuantity(p.qty, unitOf(lookup, p.medicineId))} ${lookup.medicineName(p.medicineId)}`;
+      const route = `${lookup.facilityName(p.fromId)} → ${lookup.facilityName(p.toId)}`;
+      const days = `${formatDaysNumber(p.receiverDaysBefore)} → ${formatDays(p.receiverDaysAfter)}`;
+      return {
+        key: p.id,
+        kind: "transfer",
+        text: `Approve transfer: ${what}, ${route} (${days})`,
+        button: "Review transfer",
+        tab: "transfers",
+        targetId: transferTargetId(p.id),
+        line: `${p.toId}|${p.medicineId}`,
+      };
+    });
 }
 
 /** Orders in the analysis' own priority order. */
@@ -46,10 +51,11 @@ function orderItems(analysis: NetworkAnalysis, lookup: Lookup): ActItem[] {
   return analysis.orders.map((o) => {
     const by = o.orderBy === null ? "" : ` by ${formatDate(o.orderBy)}`;
     const deferred = o.status === "deferred" ? " (deferred by budget)" : "";
+    const what = `${formatQuantity(o.orderQty, unitOf(lookup, o.medicineId))} ${lookup.medicineName(o.medicineId)}`;
     return {
       key: `order-${o.facilityId}-${o.medicineId}`,
       kind: "order",
-      text: `Order ${formatQuantity(o.orderQty, unitOf(lookup, o.medicineId))} ${lookup.medicineName(o.medicineId)} for ${lookup.facilityName(o.facilityId)}${by}${deferred}`,
+      text: `Order ${what} for ${lookup.facilityName(o.facilityId)}${by}${deferred}`,
       button: "Open order",
       tab: "orders",
       targetId: orderTargetId(o.facilityId, o.medicineId),
@@ -63,10 +69,13 @@ function expiryItems(analysis: NetworkAnalysis, lookup: Lookup): ActItem[] {
   return analysis.expiryActions.map((a) => {
     const target =
       a.targetFacilityId === undefined ? "" : ` to ${lookup.facilityName(a.targetFacilityId)}`;
+    const units = formatQuantity(a.unitsExpiringUnused, unitOf(lookup, a.medicineId));
+    const where = `${lookup.medicineName(a.medicineId)} at ${lookup.facilityName(a.facilityId)}`;
+    const action = `${ACTION_LABEL[a.action].toLowerCase()}${target}`;
     return {
       key: `expiry-${a.facilityId}-${a.medicineId}-${a.batchId}`,
       kind: "expiry",
-      text: `${formatQuantity(a.unitsExpiringUnused, unitOf(lookup, a.medicineId))} of ${lookup.medicineName(a.medicineId)} at ${lookup.facilityName(a.facilityId)} will expire unused: ${ACTION_LABEL[a.action].toLowerCase()}${target}`,
+      text: `${units} of ${where} will expire unused: ${action}`,
       button: "See batch",
       tab: "expiry",
       targetId: batchTargetId(a.facilityId, a.medicineId, a.batchId),

@@ -26,8 +26,11 @@ export function useDialogFocus(
   onClose: () => void,
 ): RefObject<HTMLButtonElement | null> {
   const initialRef = useRef<HTMLButtonElement | null>(null);
+  // The key handler is registered once; it reads the latest onClose through this ref.
   const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;

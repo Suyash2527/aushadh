@@ -13,7 +13,8 @@ function stockLines(count: number): string {
 /** "9 stock lines across 3 facilities", counted from the analysis rows. */
 function networkScope(analysis: NetworkAnalysis): string {
   const facilities = new Set(analysis.rows.map((r) => r.facilityId)).size;
-  return `${stockLines(analysis.rows.length)} across ${facilities} ${facilities === 1 ? "facility" : "facilities"}`;
+  const facilityWord = facilities === 1 ? "facility" : "facilities";
+  return `${stockLines(analysis.rows.length)} across ${facilities} ${facilityWord}`;
 }
 
 /** "is" for one, "are" for several. */
@@ -47,9 +48,12 @@ function transferActions(analysis: NetworkAnalysis, names: NameBook): BriefRespo
     const unit = names.unit(p.medicineId);
     const to = names.facility(p.toId);
     const cost = formatInr(p.costInr);
+    const what = `${formatQuantity(p.qty, unit)} of ${names.medicine(p.medicineId)}`;
+    const before = formatDays(r1(p.receiverDaysBefore));
+    const after = formatDays(r1(p.receiverDaysAfter));
     return {
-      action: `Transfer ${formatQuantity(p.qty, unit)} of ${names.medicine(p.medicineId)} from ${names.facility(p.fromId)} to ${to}.`,
-      why: `${to} goes from ${formatDays(r1(p.receiverDaysBefore))} to ${formatDays(r1(p.receiverDaysAfter))} of stock.`,
+      action: `Transfer ${what} from ${names.facility(p.fromId)} to ${to}.`,
+      why: `${to} goes from ${before} to ${after} of stock.`,
       impact:
         p.unitsSavedFromExpiry > 0
           ? `Saves ${formatQuantity(p.unitsSavedFromExpiry, unit)} from expiry; transport costs ${cost}.`
@@ -61,7 +65,8 @@ function transferActions(analysis: NetworkAnalysis, names: NameBook): BriefRespo
 /** Build a deterministic brief directly from NetworkAnalysis without calling Gemini. */
 export function buildFallbackBrief(analysis: NetworkAnalysis, names: NameBook): BriefResponse {
   const { criticalCount, warningCount } = analysis.totals;
-  const headline = `${criticalCount} of ${networkScope(analysis)} ${isAre(criticalCount)} critical and ${warningCount} more ${isAre(warningCount)} on warning.`;
+  const critical = `${criticalCount} of ${networkScope(analysis)} ${isAre(criticalCount)} critical`;
+  const headline = `${critical} and ${warningCount} more ${isAre(warningCount)} on warning.`;
   const affected = rowsAtRisk(analysis)
     .slice(0, 5)
     .map((r) => ({
@@ -89,14 +94,14 @@ function describeRow(row: FacilityMedicineRow, names: NameBook): string {
   return `${names.medicine(row.medicineId)} at ${names.facility(row.facilityId)} (${row.risk}, ${days})`;
 }
 
-/** Build a deterministic answer to a supply question from NetworkAnalysis. */
-export function buildFallbackAsk(
-  analysis: NetworkAnalysis,
-  names: NameBook,
-  _question: string,
-): AskResponse {
+/**
+ * Answer used when Gemini is unavailable. Without a model the question cannot be interpreted, so
+ * the answer is a status summary that covers what most questions ask: what is short and what to do.
+ */
+export function buildFallbackAsk(analysis: NetworkAnalysis, names: NameBook): AskResponse {
   const top = rowsAtRisk(analysis).slice(0, 5);
-  const totals = `${analysis.proposals.length} transfers are proposed and orders total ${formatInr(analysis.totals.totalOrderCostInr)}.`;
+  const orderTotal = formatInr(analysis.totals.totalOrderCostInr);
+  const totals = `${analysis.proposals.length} transfers are proposed and orders total ${orderTotal}.`;
   if (top.length === 0) {
     return {
       answer: `All ${networkScope(analysis)} are OK. ${totals}`,
@@ -107,8 +112,11 @@ export function buildFallbackAsk(
   }
   const saved = analysis.totals.unitsSavedByProposals;
   const savedText = saved > 0 ? ` Proposed transfers would save ${saved} units from expiry.` : "";
+  const urgent = top.map((r) => describeRow(r, names)).join("; ");
+  const { criticalCount } = analysis.totals;
+  const criticalText = `${stockLines(criticalCount)} ${isAre(criticalCount)} critical in total.`;
   return {
-    answer: `Most urgent: ${top.map((r) => describeRow(r, names)).join("; ")}. ${stockLines(analysis.totals.criticalCount)} ${isAre(analysis.totals.criticalCount)} critical in total.${savedText} ${totals}`,
+    answer: `Most urgent: ${urgent}. ${criticalText}${savedText} ${totals}`,
     citedRowIds: top.map((r) => r.rowId),
     isAnswerable: true,
     source: "fallback",

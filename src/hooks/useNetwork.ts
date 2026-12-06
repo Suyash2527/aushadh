@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { type ApiClientError, postAnalyze } from "@/lib/client/api";
 import { createDefaultScenario } from "@/lib/data/scenario";
 import { simulateNetwork } from "@/lib/data/simulator";
@@ -43,36 +43,61 @@ function isNetwork(value: Network | ApiClientError): value is Network {
   return "facilities" in value;
 }
 
+/** The inputs of one analysis run; a new object means a new run. */
+interface AnalysisRequest {
+  network: Network;
+  budgetInr: number | null;
+  approvedKey: string;
+  attempt: number;
+}
+
+/** The answer to one request: the analysis to show (the last good one) and any error. */
+interface SettledAnalysis {
+  request: AnalysisRequest;
+  analysis: NetworkAnalysis | null;
+  error: ApiClientError | null;
+}
+
 /** Re-run postAnalyze whenever the network, budget or approved inbound transfers change. */
 function useAnalysis(network: Network, budgetInr: number | null, approvedKey: string) {
-  const [analysis, setAnalysis] = useState<NetworkAnalysis | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<ApiClientError | null>(null);
   const [attempt, setAttempt] = useState(0);
-  // A counter drops answers from earlier inputs that resolve after a newer request.
-  const requestId = useRef(0);
+  const request = useMemo<AnalysisRequest>(
+    () => ({ network, budgetInr, approvedKey, attempt }),
+    [network, budgetInr, approvedKey, attempt],
+  );
+  const [settled, setSettled] = useState<SettledAnalysis | null>(null);
 
   useEffect(() => {
-    requestId.current += 1;
-    const id = requestId.current;
-    // The ids travel as a JSON string so the effect re-runs on content, not array identity.
-    const approvedProposalIds = JSON.parse(approvedKey) as string[];
-    setLoading(true);
-    setError(null);
+    // Answers to an earlier request that arrive after a newer one started are dropped.
+    let superseded = false;
+    // The ids travel as a JSON string so the request changes on content, not array identity.
+    const approvedProposalIds = JSON.parse(request.approvedKey) as string[];
     void postAnalyze({
-      network,
+      network: request.network,
       approvedProposalIds,
-      ...(budgetInr === null ? {} : { budgetInr }),
+      ...(request.budgetInr === null ? {} : { budgetInr: request.budgetInr }),
     }).then((result) => {
-      if (id !== requestId.current) return;
-      setLoading(false);
-      if (result.ok) setAnalysis(result.data);
-      else setError(result.error);
+      if (superseded) return;
+      setSettled((previous) => ({
+        request,
+        analysis: result.ok ? result.data : (previous?.analysis ?? null),
+        error: result.ok ? null : result.error,
+      }));
     });
-  }, [network, budgetInr, approvedKey, attempt]);
+    return () => {
+      superseded = true;
+    };
+  }, [request]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
-  return { analysis, loading, error, retry };
+  // Loading until the current request has its own answer; earlier errors are not shown meanwhile.
+  const loading = settled?.request !== request;
+  return {
+    analysis: settled?.analysis ?? null,
+    loading,
+    error: loading ? null : (settled?.error ?? null),
+    retry,
+  };
 }
 
 /** Holds the source, network and analysis; any input change re-runs postAnalyze. */

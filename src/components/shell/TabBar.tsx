@@ -1,6 +1,6 @@
 "use client";
 
-import { type KeyboardEvent, useRef } from "react";
+import type { KeyboardEvent } from "react";
 import { TAB_IDS, type TabId } from "@/hooks/useHashTab";
 import styles from "./shell.module.css";
 
@@ -43,14 +43,12 @@ function Tab(props: {
   tab: TabId;
   selected: boolean;
   badge: TabBadge | undefined;
-  register: (el: HTMLButtonElement | null) => void;
   onSelect: (tab: TabId) => void;
   onKeyDown: (event: KeyboardEvent) => void;
 }) {
   const { tab, badge } = props;
   return (
     <button
-      ref={props.register}
       type="button"
       role="tab"
       id={tabButtonId(tab)}
@@ -80,14 +78,13 @@ export function TabBar(props: {
   badges: Partial<Record<TabId, TabBadge>>;
   onSelect: (tab: TabId) => void;
 }) {
-  const buttons = useRef(new Map<TabId, HTMLButtonElement>());
   const onKeyDown = (event: KeyboardEvent) => {
     const index = nextIndex(event.key, TAB_IDS.indexOf(props.active));
     const tab = index === null ? undefined : TAB_IDS[index];
     if (tab === undefined) return;
     event.preventDefault();
     props.onSelect(tab);
-    buttons.current.get(tab)?.focus();
+    document.getElementById(tabButtonId(tab))?.focus();
   };
 
   return (
@@ -99,9 +96,6 @@ export function TabBar(props: {
             tab={tab}
             selected={tab === props.active}
             badge={props.badges[tab]}
-            register={(el) =>
-              void (el === null ? buttons.current.delete(tab) : buttons.current.set(tab, el))
-            }
             onSelect={props.onSelect}
             onKeyDown={onKeyDown}
           />

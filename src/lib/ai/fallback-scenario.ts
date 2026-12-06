@@ -7,7 +7,8 @@ import type { ScenarioChange, ScenarioExplanation } from "./schemas";
 function describeChange(change: ScenarioChange, names: NameBook): string {
   if (change.kind === "demand_change") {
     const direction = change.percent >= 0 ? "rise" : "drop";
-    return `a ${Math.abs(change.percent)}% ${direction} in ${names.medicine(change.medicineId)} use at ${names.facility(change.facilityId)}`;
+    const where = `${names.medicine(change.medicineId)} use at ${names.facility(change.facilityId)}`;
+    return `a ${Math.abs(change.percent)}% ${direction} in ${where}`;
   }
   if (change.kind === "route_closed") {
     return `the route from ${names.facility(change.fromId)} to ${names.facility(change.toId)} closed`;
@@ -31,8 +32,10 @@ export function buildFallbackScenarioExplanation(
 ): ScenarioExplanation {
   const b = before.totals;
   const a = after.totals;
+  const critical = `critical stock lines go from ${b.criticalCount} to ${a.criticalCount}`;
+  const cost = `the order total goes from ${formatInr(b.totalOrderCostInr)} to ${formatInr(a.totalOrderCostInr)}`;
   return {
-    summary: `With ${describeChange(change, names)}, critical stock lines go from ${b.criticalCount} to ${a.criticalCount} and the order total goes from ${formatInr(b.totalOrderCostInr)} to ${formatInr(a.totalOrderCostInr)}.`,
+    summary: `With ${describeChange(change, names)}, ${critical} and ${cost}.`,
     keyChanges: [
       `Critical stock lines: ${b.criticalCount} before, ${a.criticalCount} after.`,
       `Units saved from expiry by transfers: ${b.unitsSavedByProposals} before, ${a.unitsSavedByProposals} after.`,
