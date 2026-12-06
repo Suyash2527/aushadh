@@ -1,0 +1,111 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+  animation: fade 150ms var(--ease-out) both;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  width: min(440px, 100vw);
+  overflow-y: auto;
+  padding: var(--space-5);
+  background: var(--raised);
+  border-left: var(--hairline);
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  animation: slide 150ms var(--ease-out) both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--target);
+  height: var(--target);
+  flex: none;
+  border: var(--hairline);
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: pointer;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: var(--hairline);
+}
+
+.fact {
+  padding: var(--space-3) 0;
+  border-bottom: var(--hairline);
+}
+
+.fact dt {
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.fact dd {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-lg);
+}
+
+.batches {
+  width: 100%;
+  font-size: var(--text-sm);
+}
+
+.batches caption {
+  text-align: left;
+  font-weight: 500;
+  padding-bottom: var(--space-2);
+}
+
+.batches th,
+.batches td {
+  padding: var(--space-2) var(--space-1);
+  border-bottom: var(--hairline);
+  text-align: left;
+}
+
+.batches td {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}

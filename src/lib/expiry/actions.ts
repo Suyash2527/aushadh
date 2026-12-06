@@ -2,6 +2,7 @@ import { HOURS_PER_DAY } from "../constants";
 import { forecastConsumption } from "../forecast/consumption";
 import { validateTransferRoute } from "../redistribution/constraints";
 import type { Facility, Medicine, Network, Route, StockRecord } from "../schemas";
+import { wholeExpiringUnits } from "../units";
 import { type BatchConsumption, simulateFefo } from "./fefo";
 
 /** Suggested disposition for batches with projected expiry waste. */
@@ -63,7 +64,7 @@ function classifyBatchAction(ctx: CandidateContext, localRate: number): ExpiryAc
     facilityId: ctx.sourceFacilityId,
     medicineId: ctx.medicine.id,
     batchId: ctx.batch.batchId,
-    unitsExpiringUnused: ctx.batch.unitsExpiringUnused,
+    unitsExpiringUnused: wholeExpiringUnits(ctx.batch.unitsExpiringUnused),
   };
   if (ctx.batch.daysToExpiry <= 0) {
     return { ...base, action: "return_to_supplier", reasonCode: "BATCH_EXPIRED" };

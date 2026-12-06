@@ -13,6 +13,7 @@ import type {
   NetworkAnalysis,
   StockRecord,
 } from "../schemas";
+import { wholeExpiringUnits, wholeUsableUnits } from "../units";
 
 /** Optional parameters controlling network analysis budget and approved inbound transfers. */
 export interface AnalyzeNetworkOptions {
@@ -46,14 +47,14 @@ function evaluateRecord(
     rowId: `${record.facilityId}:${record.medicineId}`,
     facilityId: record.facilityId,
     medicineId: record.medicineId,
-    usableStock: fefo.usableStock,
+    usableStock: wholeUsableUnits(fefo.usableStock),
     rate: forecast.forecastDailyUsage,
     trend: forecast.slope,
     daysLeft: stockout.daysLeft,
     hasNoStockoutRisk: stockout.hasNoStockoutRisk,
     probability: stockout.stockoutProbability,
     risk: stockout.risk,
-    expiringUnits: fefo.totalExpiringUnused,
+    expiringUnits: wholeExpiringUnits(fefo.totalExpiringUnused),
   };
   return {
     evaluated: { record, medicine, row, standardDeviation: forecast.standardDeviation },

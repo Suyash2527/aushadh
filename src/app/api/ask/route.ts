@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { answerNetworkQuestion } from "@/lib/ai/tasks";
+import { buildNameBook } from "@/lib/ai/names";
 import { analyzeNetwork } from "@/lib/analysis/network";
 import { enforceRateLimit, errorResponse, parseJsonBody } from "@/lib/http/request";
 import { NetworkSchema } from "@/lib/schemas";
@@ -17,7 +18,11 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     const body = await parseJsonBody(request, AskRequestSchema);
     const analysis = analyzeNetwork(body.network);
-    const response = await answerNetworkQuestion(analysis, body.question);
+    const response = await answerNetworkQuestion(
+      analysis,
+      buildNameBook(body.network),
+      body.question,
+    );
     return NextResponse.json(response);
   } catch (error) {
     return errorResponse(error);

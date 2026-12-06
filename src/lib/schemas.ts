@@ -75,21 +75,21 @@ export const FacilityMedicineRowSchema = z.object({
   rowId: nonEmptyId,
   facilityId: nonEmptyId,
   medicineId: nonEmptyId,
-  usableStock: z.number().nonnegative(),
+  usableStock: z.number().int().nonnegative(),
   rate: z.number().nonnegative(),
   trend: z.number(),
   daysLeft: z.number().nonnegative().nullable(),
   hasNoStockoutRisk: z.boolean(),
   probability: z.number().min(0).max(1),
   risk: RiskTierSchema,
-  expiringUnits: z.number().nonnegative(),
+  expiringUnits: z.number().int().nonnegative(),
 });
 /** Schema for an expiry mitigation action. */
 export const ExpiryActionSchema = z.object({
   facilityId: nonEmptyId,
   medicineId: nonEmptyId,
   batchId: nonEmptyId,
-  unitsExpiringUnused: z.number().nonnegative(),
+  unitsExpiringUnused: z.number().int().nonnegative(),
   action: z.enum(["transfer", "use_first", "return_to_supplier"]),
   reasonCode: z.enum([
     "BATCH_EXPIRED",
@@ -137,8 +137,8 @@ export const BudgetedOrderSchema = z.object({
 export const NetworkTotalsSchema = z.object({
   criticalCount: z.number().int().nonnegative(),
   warningCount: z.number().int().nonnegative(),
-  unitsAtRiskOfExpiry: z.number().nonnegative(),
-  unitsSavedByProposals: z.number().nonnegative(),
+  unitsAtRiskOfExpiry: z.number().int().nonnegative(),
+  unitsSavedByProposals: z.number().int().nonnegative(),
   totalOrderCostInr: z.number().nonnegative(),
   totalDeferredCostInr: z.number().nonnegative(),
 });

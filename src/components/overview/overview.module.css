@@ -1,0 +1,256 @@
+/* Act now: the first thing on the page, set apart by the accent rule rather than by colour fill. */
+.actNow {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--hairline);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.actTitle {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.actList {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+  counter-reset: act;
+}
+
+.actItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-top: var(--space-2);
+  border-top: var(--hairline);
+  counter-increment: act;
+}
+
+.actItem:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.actItem > span {
+  flex: 1 1 280px;
+}
+
+.actItem > span::before {
+  content: counter(act) ". ";
+  font-family: var(--font-data);
+  color: var(--ink-2);
+}
+
+/* Matrix and map side by side on wide screens; each column may shrink so tables scroll inside. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .split {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+.panel {
+  min-width: 0;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: var(--hairline);
+  border-left: var(--hairline);
+}
+
+@media (min-width: 900px) {
+  .kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.kpi {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-right: var(--hairline);
+  border-bottom: var(--hairline);
+  background: var(--raised);
+}
+
+.kpiLabel,
+.colHead,
+.unit {
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.kpiValue {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xl);
+  font-weight: 400;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.kpiCritical {
+  color: var(--critical);
+}
+
+.kpiNote {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.subhead {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  margin-bottom: var(--space-2);
+}
+
+.scroller {
+  overflow-x: auto;
+  border: var(--hairline);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.matrix {
+  width: 100%;
+  font-size: var(--text-sm);
+  border-collapse: separate;
+  border-spacing: var(--space-1);
+}
+
+.matrix caption {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink-2);
+}
+
+.matrix th,
+.matrix td {
+  padding: 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.matrix thead th {
+  padding: var(--space-1) var(--space-2);
+  min-width: 9rem;
+  font-weight: 500;
+}
+
+.matrix tbody th {
+  padding: var(--space-3) var(--space-2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.row {
+  animation: fill-row 500ms var(--ease-out) both;
+  animation-delay: calc(var(--row) * var(--stagger));
+}
+
+@keyframes fill-row {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Heat-grid cell: the tint carries risk at a glance, the printed word carries it for everyone. */
+.cell {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 7rem;
+  padding: var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--quick) var(--ease-out);
+}
+
+.cell:hover {
+  border-color: var(--ink-2);
+}
+
+.cellCritical {
+  background: var(--critical-soft);
+}
+
+.cellWarning {
+  background: var(--warning-soft);
+}
+
+.cellOk {
+  background: var(--paper);
+  border-color: var(--rule);
+}
+
+.days {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xl);
+  line-height: 1;
+}
+
+.days .unit {
+  font-size: var(--text-xs);
+}
+
+.riskWord {
+  font-weight: 600;
+}
+
+.cellCritical .riskWord {
+  color: var(--critical);
+}
+
+.cellWarning .riskWord {
+  color: var(--warning-ink);
+}
+
+.cellOk .riskWord {
+  color: var(--ok);
+}
+
+.stockout {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+
+.cellCritical .stockout,
+.cellWarning .stockout {
+  color: var(--ink);
+}
+
+.projected {
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  color: var(--accent);
+}
+
+.empty {
+  display: block;
+  padding: var(--space-3);
+  color: var(--ink-2);
+}

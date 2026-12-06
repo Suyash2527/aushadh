@@ -1,0 +1,77 @@
+/* Design tokens for the dispatch-ledger look: warm paper neutrals, one pharmacy-green accent,
+   and status colours that always travel with a text label. */
+:root {
+  color-scheme: light;
+
+  --paper: #f6f4ef;
+  --raised: #ffffff;
+  --rule: #dcd8cf;
+  --rule-strong: #b9b4a8;
+  --ink: #191c1a;
+  --ink-2: #565b57;
+
+  --accent: #0e5a4c;
+  --accent-soft: #dcebe6;
+  --accent-ink: #ffffff;
+
+  --critical: #9e2a2b;
+  --critical-soft: #f6e1df;
+  --warning: #9a6200;
+  /* #9A6200 reaches only 4.3:1 on warning-soft, so text on that tint uses this deeper step. */
+  --warning-ink: #845300;
+  --warning-soft: #f7ebd3;
+  --ok: #2f6b3f;
+  --ok-soft: #e3eee5;
+
+  --font-text: var(--font-plex-sans), "IBM Plex Sans", system-ui, sans-serif;
+  --font-data: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 2rem;
+  --text-2xl: 3rem;
+
+  --radius: 6px;
+  --hairline: 1px solid var(--rule);
+  --target: 44px;
+  --page-max: 1280px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --quick: 150ms;
+  --stagger: 40ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --paper: #121412;
+    --raised: #1a1d1b;
+    --rule: #2e322f;
+    --rule-strong: #4a4f4b;
+    --ink: #e8e6e0;
+    --ink-2: #a9aea9;
+
+    --accent: #6cc3ad;
+    --accent-soft: #163029;
+    --accent-ink: #0b1714;
+
+    --critical: #f0938c;
+    --critical-soft: #3a1a19;
+    --warning: #e3ac52;
+    --warning-ink: #e3ac52;
+    --warning-soft: #33270f;
+    --ok: #86c896;
+    --ok-soft: #17291c;
+  }
+}

@@ -22,6 +22,9 @@ import {
   generateNetworkBrief,
 } from "../../src/lib/ai/tasks";
 import { applyScenarioChange } from "../../src/lib/analysis/scenario-change";
+import { buildNameBook } from "../../src/lib/ai/names";
+
+const names = buildNameBook(createDefaultScenario());
 
 describe("AI tasks with mocked @google/genai", () => {
   const originalKey = process.env.GEMINI_API_KEY;
@@ -44,11 +47,13 @@ describe("AI tasks with mocked @google/genai", () => {
         headline: `${analysis.totals.criticalCount} critical stock alerts.`,
         causes: [`${analysis.totals.criticalCount} rows below lead time.`],
         affected: [{ facilityId: "FAC_A", medicineId: "MED_X", daysLeft: 4.1 }],
-        actions: [{ action: "Transfer MED_X.", why: "Low stock.", impact: "Avoids stockout." }],
+        actions: [
+          { action: "Transfer Amoxicillin 500mg.", why: "Low stock.", impact: "Avoids stockout." },
+        ],
       }),
     });
-    const first = await generateNetworkBrief(analysis, "en");
-    const second = await generateNetworkBrief(analysis, "en");
+    const first = await generateNetworkBrief(analysis, names, "en");
+    const second = await generateNetworkBrief(analysis, names, "en");
     expect(first.source).toBe("gemini");
     expect(second).toEqual(first);
     expect(generateContentMock).toHaveBeenCalledTimes(1);
@@ -57,18 +62,40 @@ describe("AI tasks with mocked @google/genai", () => {
   it("falls back on invalid JSON, timeout, and missing API key", async () => {
     const analysis = analyzeNetwork(createDefaultScenario());
     generateContentMock.mockResolvedValueOnce({ text: "{not-valid-json" });
-    expect((await generateNetworkBrief(analysis)).source).toBe("fallback");
+    expect((await generateNetworkBrief(analysis, names)).source).toBe("fallback");
 
     clearAiCache();
     generateContentMock.mockRejectedValueOnce(new DOMException("Aborted", "AbortError"));
-    expect((await answerNetworkQuestion(analysis, "Which facility is critical?")).source).toBe(
-      "fallback",
-    );
+    expect(
+      (await answerNetworkQuestion(analysis, names, "Which facility is critical?")).source,
+    ).toBe("fallback");
 
     clearAiCache();
     delete process.env.GEMINI_API_KEY;
-    expect((await generateNetworkBrief(analysis)).source).toBe("fallback");
+    expect((await generateNetworkBrief(analysis, names)).source).toBe("fallback");
     expect(generateContentMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not cache a fallback, so the next call tries Gemini again", async () => {
+    const analysis = analyzeNetwork(createDefaultScenario());
+    delete process.env.GEMINI_API_KEY;
+    expect((await generateNetworkBrief(analysis, names)).source).toBe("fallback");
+    process.env.GEMINI_API_KEY = "test-key";
+    generateContentMock.mockRejectedValueOnce(new Error("temporary outage"));
+    expect((await answerNetworkQuestion(analysis, names, "Who is short?")).source).toBe("fallback");
+    generateContentMock.mockResolvedValue({
+      text: JSON.stringify({
+        headline: "Stock is short at CHC B.",
+        causes: [],
+        affected: [],
+        actions: [],
+        answer: "CHC B is short of Insulin Glargine.",
+        citedRowIds: ["FAC_B:MED_Y"],
+        isAnswerable: true,
+      }),
+    });
+    expect((await generateNetworkBrief(analysis, names)).source).toBe("gemini");
+    expect((await answerNetworkQuestion(analysis, names, "Who is short?")).source).toBe("gemini");
   });
 });
 
@@ -85,12 +112,12 @@ describe("AI grounding and retry behavior", () => {
       .mockRejectedValueOnce({ status: 429, message: "Rate limit" })
       .mockResolvedValueOnce({
         text: JSON.stringify({
-          answer: `FAC_A:MED_X is critical with ${analysis.totals.criticalCount} alerts. Fake 98765 units.`,
+          answer: `Amoxicillin 500mg at District Hospital A is critical with ${analysis.totals.criticalCount} alerts. Fake 98765 units.`,
           citedRowIds: ["FAC_A:MED_X", "FAKE:ROW"],
           isAnswerable: true,
         }),
       });
-    const res = await answerNetworkQuestion(analysis, "What is critical?");
+    const res = await answerNetworkQuestion(analysis, names, "What is critical?");
     expect(generateContentMock).toHaveBeenCalledTimes(2);
     expect(res.source).toBe("gemini");
     expect(res.answer).not.toContain("98765");
@@ -109,7 +136,7 @@ describe("AI grounding and retry behavior", () => {
         recommendation: "Reopen route.",
       }),
     });
-    const explanation = await explainScenarioImpact(before, after, change);
+    const explanation = await explainScenarioImpact(before, after, change, names);
     expect(explanation.source).toBe("gemini");
     expect(explanation.summary).toContain(String(after.totals.criticalCount));
   });

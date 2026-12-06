@@ -1,0 +1,108 @@
+.diagram {
+  border: var(--hairline);
+  border-radius: var(--radius);
+  background: var(--raised);
+  padding: var(--space-3);
+}
+
+.diagram svg[role="img"] {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+}
+
+.caption {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: var(--hairline);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  list-style: none;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Colours live in CSS: SVG presentation attributes cannot resolve var() tokens. */
+.route,
+.routeDashed {
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+}
+
+.routeDashed {
+  stroke-dasharray: 4 4;
+}
+
+.node {
+  fill: var(--raised);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.pill {
+  fill: var(--paper);
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+}
+
+/* Names are text, so the text face; only figures use mono. */
+.nodeLabel {
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+
+.arc,
+.keyArc {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+
+.arrowHead {
+  fill: var(--accent);
+}
+
+/* A paper halo keeps the quantity readable where it crosses a route line. */
+.qty {
+  font-family: var(--font-data);
+  font-size: 11px;
+  fill: var(--accent);
+  stroke: var(--raised);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.arcProposed {
+  opacity: 0.85;
+}
+
+/* Signature moment: the approved arc thickens and swings in from the donor end. */
+.arcApproved .arc {
+  stroke-width: 3;
+}
+
+.arcApproved {
+  transform-box: view-box;
+  animation: arc-in 700ms var(--ease-out) both;
+}
+
+@keyframes arc-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}

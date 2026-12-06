@@ -1,6 +1,14 @@
 import type { BriefResponse, ScenarioExplanation } from "./schemas";
 
 const NUMBER_TOKEN_PATTERN = /-?\d+(?:,\d{3})*(?:\.\d+)?/g;
+const ISO_DATE_PATTERN = /(\d{4})-(\d{2})-(\d{2})/g;
+
+/** Numbers a string offers; an ISO date also offers its day and month, as text writes "01 Dec". */
+function stringNumbers(text: string): number[] {
+  const tokens = (text.match(NUMBER_TOKEN_PATTERN) ?? []).map((t) => Number(t.replace(/,/g, "")));
+  const dateParts = [...text.matchAll(ISO_DATE_PATTERN)].flatMap((m) => m.slice(1).map(Number));
+  return [...tokens, ...dateParts];
+}
 
 /** Collect numeric values and rounded/percentage equivalents from any digest structure. */
 export function collectDigestNumbers(digest: unknown): number[] {
@@ -18,7 +26,7 @@ export function collectDigestNumbers(digest: unknown): number[] {
   const visit = (node: unknown): void => {
     if (typeof node === "number") add(node);
     else if (typeof node === "string") {
-      for (const t of node.match(NUMBER_TOKEN_PATTERN) ?? []) add(Number(t.replace(/,/g, "")));
+      for (const n of stringNumbers(node)) add(n);
     } else if (Array.isArray(node)) {
       for (const item of node) visit(item);
     } else if (typeof node === "object" && node !== null) {

@@ -28,6 +28,12 @@ export function formatDate(isoDate: string): string {
   return DATE_FORMATTER.format(new Date(ms));
 }
 
+/** Whole units with their dispensing unit, pluralised: "12 strips", "1 vial". */
+export function formatQuantity(qty: number, unit: string): string {
+  const plural = qty === 1 || unit.endsWith("s") ? unit : `${unit}s`;
+  return `${new Intl.NumberFormat("en-IN").format(qty)} ${plural}`;
+}
+
 /** Format a day count into a readable duration label. */
 export function formatDays(days: number | null): string {
   if (days === null || !Number.isFinite(days)) {
