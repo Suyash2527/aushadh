@@ -29,7 +29,7 @@ export const exampleNetwork = createDefaultScenario();
 export const exampleAnalysis = NetworkAnalysisSchema.parse(analyzeNetwork(exampleNetwork));
 
 /** Canned AI payloads, each parsed by the schema the client validates against. */
-export const briefPayload = BriefResponseSchema.parse({
+const briefPayload = BriefResponseSchema.parse({
   headline: "Amoxicillin at District Hospital A runs out in about 4 days",
   causes: ["Usage at A exceeds its single batch"],
   affected: [{ facilityId: "FAC_A", medicineId: "MED_X", daysLeft: 4.2 }],
@@ -38,7 +38,7 @@ export const briefPayload = BriefResponseSchema.parse({
   ],
   source: "fallback",
 });
-export const askPayload = AskResponseSchema.parse({
+const askPayload = AskResponseSchema.parse({
   answer: "District Hospital A runs out of Amoxicillin 500mg first.",
   citedRowIds: ["FAC_A:MED_X"],
   isAnswerable: true,
@@ -79,7 +79,7 @@ const routes: Record<string, Handler> = {
 };
 
 /** A one-off server error in the API's error envelope. */
-export const serverError = {
+const serverError = {
   status: 503,
   data: { error: { code: "UPSTREAM_ERROR", message: "Service unavailable" } },
 };

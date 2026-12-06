@@ -3,8 +3,8 @@ import type { z } from "zod";
 import { AppError } from "../errors";
 import { checkRateLimit, extractClientIp } from "./rate-limit";
 
-/** Maximum JSON request body size in bytes (64 KB, assumption: bounded network snapshot). */
-export const MAX_JSON_BODY_BYTES = 64 * 1024;
+/** Maximum JSON request body size in bytes (1 MB: fits the largest simulated network, about 0.5 MB). */
+const MAX_JSON_BODY_BYTES = 1024 * 1024;
 /** Maximum CSV import request body size in bytes (256 KB, assumption: batch inventory upload). */
 export const MAX_CSV_BODY_BYTES = 256 * 1024;
 
@@ -27,6 +27,8 @@ export function errorResponse(error: unknown): NextResponse {
       { status: STATUS_BY_CODE[error.code] },
     );
   }
+  // Unexpected failures are logged server-side (Cloud Run captures stderr); the client gets no detail.
+  console.error("Unhandled API error", error);
   return NextResponse.json(
     { error: { code: "INTERNAL_ERROR", message: "Internal server error" } },
     { status: 500 },

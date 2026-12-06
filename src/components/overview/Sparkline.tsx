@@ -1,4 +1,4 @@
-import { formatUnits } from "../shared/format";
+import { formatUnits } from "@/lib/format";
 
 const WIDTH = 240;
 const HEIGHT = 48;

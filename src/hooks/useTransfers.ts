@@ -13,7 +13,7 @@ import {
 } from "@/lib/workflow/approvals";
 
 /** The only actor in this single-user tool; recorded on every audit entry. */
-export const ACTOR = "Pharmacist";
+const ACTOR = "Pharmacist";
 
 /** Approval state and actions for the current transfer proposals. */
 export interface TransfersState {

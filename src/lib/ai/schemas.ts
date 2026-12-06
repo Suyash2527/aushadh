@@ -5,13 +5,13 @@ const nonEmpty = z.string().trim().min(1);
 /** Source indicator distinguishing live Gemini output from deterministic fallback. */
 export const AiSourceSchema = z.enum(["gemini", "fallback"]);
 /** Affected facility-medicine entry inside an AI brief. */
-export const BriefAffectedSchema = z.object({
+const BriefAffectedSchema = z.object({
   facilityId: nonEmpty,
   medicineId: nonEmpty,
   daysLeft: z.number().nonnegative().nullable(),
 });
 /** Action item inside an AI brief. */
-export const BriefActionSchema = z.object({ action: nonEmpty, why: nonEmpty, impact: nonEmpty });
+const BriefActionSchema = z.object({ action: nonEmpty, why: nonEmpty, impact: nonEmpty });
 /** Structured model output schema for /api/brief (max 5 items per list). */
 export const BriefModelOutputSchema = z.object({
   headline: nonEmpty,

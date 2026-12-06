@@ -10,15 +10,15 @@ import { isValidIsoDate } from "./dates";
 
 const nonEmptyId = z.string().trim().min(1);
 /** Schema validating YYYY-MM-DD calendar dates. */
-export const IsoDateSchema = z
+const IsoDateSchema = z
   .string()
   .refine(isValidIsoDate, { message: "Expected valid ISO date (YYYY-MM-DD)" });
 /** Schema for healthcare facility tiers. */
-export const FacilityKindSchema = z.enum(["hospital", "phc", "chc"]);
+const FacilityKindSchema = z.enum(["hospital", "phc", "chc"]);
 /** Schema for WHO/Indian VEN essentiality categories. */
 export const VenCategorySchema = z.enum(["vital", "essential", "non_essential"]);
 /** Schema for stockout risk classification. */
-export const RiskTierSchema = z.enum(["critical", "warning", "ok"]);
+const RiskTierSchema = z.enum(["critical", "warning", "ok"]);
 /** Schema for a healthcare facility node in the supply network. */
 export const FacilitySchema = z.object({
   id: nonEmptyId,
@@ -85,7 +85,7 @@ export const FacilityMedicineRowSchema = z.object({
   expiringUnits: z.number().int().nonnegative(),
 });
 /** Schema for an expiry mitigation action. */
-export const ExpiryActionSchema = z.object({
+const ExpiryActionSchema = z.object({
   facilityId: nonEmptyId,
   medicineId: nonEmptyId,
   batchId: nonEmptyId,
@@ -100,7 +100,7 @@ export const ExpiryActionSchema = z.object({
   targetFacilityId: nonEmptyId.optional(),
 });
 /** Schema for a redistribution transfer proposal. */
-export const TransferProposalSchema = z.object({
+const TransferProposalSchema = z.object({
   id: nonEmptyId,
   medicineId: nonEmptyId,
   fromId: nonEmptyId,
@@ -117,7 +117,7 @@ export const TransferProposalSchema = z.object({
   reasons: z.array(z.string()),
 });
 /** Schema for a budgeted procurement order. */
-export const BudgetedOrderSchema = z.object({
+const BudgetedOrderSchema = z.object({
   facilityId: nonEmptyId,
   medicineId: nonEmptyId,
   ven: VenCategorySchema,

@@ -1,5 +1,6 @@
+import { formatUnits } from "@/lib/format";
 import type { TransferStatus } from "@/lib/workflow/approvals";
-import { STATUS_LABEL, formatUnits } from "../shared/format";
+import { STATUS_LABEL } from "../shared/format";
 import { useLookup } from "../shared/NetworkContext";
 import type { Proposal } from "../shared/types";
 

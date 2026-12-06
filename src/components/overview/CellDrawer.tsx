@@ -2,10 +2,9 @@
 
 import { useRef } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
-import { formatDate, formatDays } from "@/lib/format";
+import { formatDate, formatDays, formatPercent, formatSigned, formatUnits } from "@/lib/format";
 import type { Batch } from "@/lib/schemas";
 import { RiskLabel } from "../shared/Chips";
-import { formatPercent, formatSigned, formatUnits } from "../shared/format";
 import { Icon } from "../shared/Icon";
 import { useLookup } from "../shared/NetworkContext";
 import type { AnalysisRow } from "../shared/types";

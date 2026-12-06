@@ -44,7 +44,7 @@ export function createProposalId(
 }
 
 /** Assemble a TransferProposal record with deterministic id. */
-export function buildTransferProposal(params: Omit<TransferProposal, "id">): TransferProposal {
+function buildTransferProposal(params: Omit<TransferProposal, "id">): TransferProposal {
   return {
     id: createProposalId(params.medicineId, params.fromId, params.toId, params.batchId),
     ...params,
@@ -74,7 +74,7 @@ export function buildFacilityState(params: {
 }
 
 /** Recompute FEFO and daysLeft after mutating a facility's batches. */
-export function refreshFacilityState(state: FacilityStockState, asOf: string): void {
+function refreshFacilityState(state: FacilityStockState, asOf: string): void {
   state.fefo = simulateFefo(state.batches, state.rate, asOf);
   state.daysLeft = state.rate <= 0 ? null : state.fefo.usableStock / state.rate;
 }

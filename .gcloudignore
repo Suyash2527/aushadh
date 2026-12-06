@@ -1,0 +1,13 @@
+# Never upload local secrets, notes or build output to Cloud Build.
+.gcloudignore
+.git
+.gitignore
+node_modules/
+.next/
+coverage/
+.claude/
+.env
+.env.*
+!.env.example
+*.md
+!README.md

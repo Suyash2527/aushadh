@@ -4,7 +4,7 @@ import type { NameBook } from "./names";
 import type { ScenarioChange, ScenarioExplanation } from "./schemas";
 
 /** The what-if change in words, naming the facilities and medicines it touches. */
-export function describeChange(change: ScenarioChange, names: NameBook): string {
+function describeChange(change: ScenarioChange, names: NameBook): string {
   if (change.kind === "demand_change") {
     const direction = change.percent >= 0 ? "rise" : "drop";
     return `a ${Math.abs(change.percent)}% ${direction} in ${names.medicine(change.medicineId)} use at ${names.facility(change.facilityId)}`;

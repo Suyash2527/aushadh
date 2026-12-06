@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { formatDays, formatInr, formatQuantity } from "@/lib/format";
+import { formatDays, formatInr, formatQuantity, formatUnits } from "@/lib/format";
 import type { TransferStatus } from "@/lib/workflow/approvals";
 import { Chip } from "../shared/Chips";
 import { DaysBars, type DaysBarSpec } from "../shared/DaysBars";
-import { STATUS_LABEL, formatUnits } from "../shared/format";
+import { STATUS_LABEL } from "../shared/format";
 import { Icon } from "../shared/Icon";
 import { useLookup } from "../shared/NetworkContext";
 import { transferTargetId } from "../shared/targets";

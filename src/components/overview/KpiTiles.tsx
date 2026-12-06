@@ -1,6 +1,5 @@
-import { formatInr } from "@/lib/format";
+import { formatInr, formatUnits } from "@/lib/format";
 import type { NetworkTotals } from "@/lib/schemas";
-import { formatUnits } from "../shared/format";
 import styles from "./overview.module.css";
 
 interface Tile {

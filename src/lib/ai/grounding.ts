@@ -38,14 +38,14 @@ export function collectDigestNumbers(digest: unknown): number[] {
 }
 
 /** Extract all numeric tokens from a model-generated text string. */
-export function extractTextNumbers(text: string): number[] {
+function extractTextNumbers(text: string): number[] {
   return (text.match(NUMBER_TOKEN_PATTERN) ?? [])
     .map((t) => Number(t.replace(/,/g, "")))
     .filter(Number.isFinite);
 }
 
 /** Check whether every number in a sentence exists in the digest (within 1-decimal rounding). */
-export function isTextGrounded(text: string, digestNumbers: readonly number[]): boolean {
+function isTextGrounded(text: string, digestNumbers: readonly number[]): boolean {
   return extractTextNumbers(text).every((num) =>
     digestNumbers.some((allowed) => Math.abs(num - allowed) < 1e-6),
   );

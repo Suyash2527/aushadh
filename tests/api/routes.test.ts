@@ -14,6 +14,8 @@ import {
 } from "../../src/lib/ai/schemas";
 import { clearAiCache } from "../../src/lib/ai/tasks";
 import { createDefaultScenario } from "../../src/lib/data/scenario";
+import { simulateNetwork } from "../../src/lib/data/simulator";
+import { SIMULATED_MAX_FACILITIES, SIMULATED_MAX_MEDICINES } from "../../src/lib/constants";
 import { resetRateLimitStore } from "../../src/lib/http/rate-limit";
 import { NetworkAnalysisSchema } from "../../src/lib/schemas";
 
@@ -99,8 +101,18 @@ describe("API error handling (400, 413, 429)", () => {
     expect(badCsvType.status).toBe(400);
   });
 
+  it("accepts the largest network the simulated form can produce", async () => {
+    const network = simulateNetwork({
+      facilityCount: SIMULATED_MAX_FACILITIES,
+      medicineCount: SIMULATED_MAX_MEDICINES,
+      seed: 7,
+    });
+    const res = await postAnalyzeRoute(jsonReq("http://localhost/api/analyze", { network }));
+    expect(res.status).toBe(200);
+  });
+
   it("returns 413 on oversized JSON or CSV payloads and 429 when rate limit is exceeded", async () => {
-    const bigJson = "x".repeat(65 * 1024);
+    const bigJson = "x".repeat(1025 * 1024);
     expect((await postAnalyzeRoute(jsonReq("http://localhost/api/analyze", bigJson))).status).toBe(
       413,
     );

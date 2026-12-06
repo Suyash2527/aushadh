@@ -1,6 +1,6 @@
-import { formatDate, formatInr } from "@/lib/format";
+import { formatDate, formatInr, formatUnits } from "@/lib/format";
 import { Chip, RiskLabel } from "../shared/Chips";
-import { VEN_LABEL, formatUnits } from "../shared/format";
+import { VEN_LABEL } from "../shared/format";
 import { useLookup } from "../shared/NetworkContext";
 import { orderTargetId } from "../shared/targets";
 import type { OrderRow } from "../shared/types";

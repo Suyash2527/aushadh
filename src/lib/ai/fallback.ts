@@ -6,12 +6,12 @@ import type { AskResponse, BriefResponse } from "./schemas";
 const r1 = (n: number): number => Math.round(n * 10) / 10;
 
 /** "1 stock line" / "9 stock lines": one facility's stock of one medicine is one line. */
-export function stockLines(count: number): string {
+function stockLines(count: number): string {
   return `${count} stock ${count === 1 ? "line" : "lines"}`;
 }
 
 /** "9 stock lines across 3 facilities", counted from the analysis rows. */
-export function networkScope(analysis: NetworkAnalysis): string {
+function networkScope(analysis: NetworkAnalysis): string {
   const facilities = new Set(analysis.rows.map((r) => r.facilityId)).size;
   return `${stockLines(analysis.rows.length)} across ${facilities} ${facilities === 1 ? "facility" : "facilities"}`;
 }

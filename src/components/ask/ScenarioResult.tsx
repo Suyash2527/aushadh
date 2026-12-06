@@ -1,8 +1,7 @@
 import type { ScenarioResponse } from "@/lib/ai/schemas";
-import { formatInr } from "@/lib/format";
+import { formatInr, formatUnits } from "@/lib/format";
 import type { NetworkTotals } from "@/lib/schemas";
 import { SourceBadge } from "../shared/Chips";
-import { formatUnits } from "../shared/format";
 import styles from "./ask.module.css";
 
 /** Key totals to compare, each printed exactly as the before/after analyses report it. */

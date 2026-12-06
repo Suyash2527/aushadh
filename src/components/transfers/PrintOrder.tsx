@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { formatDate, formatInr, formatQuantity } from "@/lib/format";
-import { formatUnits } from "../shared/format";
+import { formatDate, formatInr, formatQuantity, formatUnits } from "@/lib/format";
 import { Icon } from "../shared/Icon";
 import type { Lookup } from "../shared/lookup";
 import { useLookup } from "../shared/NetworkContext";

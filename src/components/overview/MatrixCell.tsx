@@ -1,5 +1,5 @@
-import { formatDays } from "@/lib/format";
-import { formatDaysNumber, formatPercent, RISK_LABEL } from "../shared/format";
+import { formatDays, formatDaysNumber, formatPercent } from "@/lib/format";
+import { RISK_LABEL } from "../shared/format";
 import type { AnalysisRow } from "../shared/types";
 import styles from "./overview.module.css";
 

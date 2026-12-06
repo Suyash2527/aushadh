@@ -1,7 +1,7 @@
-import { formatDate, formatDays, formatQuantity } from "@/lib/format";
+import { formatDate, formatDays, formatDaysNumber, formatQuantity } from "@/lib/format";
 import type { NetworkAnalysis } from "@/lib/schemas";
 import type { TransferStatus } from "@/lib/workflow/approvals";
-import { ACTION_LABEL, formatDaysNumber } from "../shared/format";
+import { ACTION_LABEL } from "../shared/format";
 import type { Lookup } from "../shared/lookup";
 import { batchTargetId, orderTargetId, transferTargetId } from "../shared/targets";
 

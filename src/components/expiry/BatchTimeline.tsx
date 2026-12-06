@@ -1,7 +1,7 @@
 import { diffIsoDays } from "@/lib/dates";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatUnits } from "@/lib/format";
 import { Chip } from "../shared/Chips";
-import { ACTION_LABEL, formatUnits } from "../shared/format";
+import { ACTION_LABEL } from "../shared/format";
 import { useLookup } from "../shared/NetworkContext";
 import { batchTargetId } from "../shared/targets";
 import type { ExpiryActionRow } from "../shared/types";

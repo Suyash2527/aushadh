@@ -19,6 +19,12 @@ export const MAX_FACILITIES = 50;
 /** Maximum medicines supported in a single network snapshot (assumption: essential list bound). */
 export const MAX_MEDICINES = 200;
 
+/** Largest simulated network the form offers (assumption: a large district; about 0.5 MB of JSON). */
+export const SIMULATED_MAX_FACILITIES = 30;
+
+/** Most medicines the simulated-network form offers (assumption: a district's tracked list). */
+export const SIMULATED_MAX_MEDICINES = 60;
+
 /** Minimum historical daily usage observations required for forecasting (assumption: one week). */
 export const MIN_USAGE_DAYS = 7;
 

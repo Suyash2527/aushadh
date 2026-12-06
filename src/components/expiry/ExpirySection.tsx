@@ -1,8 +1,9 @@
 "use client";
 
+import { formatUnits } from "@/lib/format";
+
 import { diffIsoDays } from "@/lib/dates";
 import type { NetworkAnalysis } from "@/lib/schemas";
-import { formatUnits } from "../shared/format";
 import { type Lookup } from "../shared/lookup";
 import { useLookup } from "../shared/NetworkContext";
 import { Section } from "../shell/Section";

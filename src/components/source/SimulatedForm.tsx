@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { MAX_FACILITIES, MAX_MEDICINES } from "@/lib/constants";
+import { SIMULATED_MAX_FACILITIES, SIMULATED_MAX_MEDICINES } from "@/lib/constants";
 import type { NetworkSource } from "@/hooks/useNetwork";
 import shared from "../shared/shared.module.css";
 import styles from "./source.module.css";
@@ -52,16 +52,16 @@ export function SimulatedForm({ onLoad }: { onLoad: (source: NetworkSource) => s
     <form className={styles.panel} onSubmit={submit} noValidate aria-label="Simulated network">
       <NumberField label="Seed" value={seed} onChange={setSeed} />
       <NumberField
-        label={`Facilities (1–${MAX_FACILITIES})`}
+        label={`Facilities (1–${SIMULATED_MAX_FACILITIES})`}
         value={facilityCount}
         onChange={setFacilityCount}
-        range={[1, MAX_FACILITIES]}
+        range={[1, SIMULATED_MAX_FACILITIES]}
       />
       <NumberField
-        label={`Medicines (1–${MAX_MEDICINES})`}
+        label={`Medicines (1–${SIMULATED_MAX_MEDICINES})`}
         value={medicineCount}
         onChange={setMedicineCount}
-        range={[1, MAX_MEDICINES]}
+        range={[1, SIMULATED_MAX_MEDICINES]}
       />
       <button type="submit" className={shared.primary}>
         Load simulated network

@@ -2,8 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { TransfersState } from "@/hooks/useTransfers";
-import { formatInr } from "@/lib/format";
-import { formatUnits } from "../shared/format";
+import { formatInr, formatUnits } from "@/lib/format";
 import { Section } from "../shell/Section";
 import type { Proposal } from "../shared/types";
 import { AuditLog } from "./AuditLog";
