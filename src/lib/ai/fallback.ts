@@ -18,13 +18,11 @@ export function buildFallbackBrief(analysis: NetworkAnalysis): BriefResponse {
       ? `${Math.round(analysis.totals.unitsAtRiskOfExpiry)} units risk expiring before local consumption.`
       : "No stock units are projected to expire unused.",
   ];
-  const affected = atRisk
-    .slice(0, 5)
-    .map((r) => ({
-      facilityId: r.facilityId,
-      medicineId: r.medicineId,
-      daysLeft: r.daysLeft === null ? null : r1(r.daysLeft),
-    }));
+  const affected = atRisk.slice(0, 5).map((r) => ({
+    facilityId: r.facilityId,
+    medicineId: r.medicineId,
+    daysLeft: r.daysLeft === null ? null : r1(r.daysLeft),
+  }));
   const proposalActions = analysis.proposals.slice(0, 3).map((p) => ({
     action: `Transfer ${p.qty} units of ${p.medicineId} from ${p.fromId} to ${p.toId}.`,
     why: `Raises receiver cover from ${r1(p.receiverDaysBefore)} to ${r1(p.receiverDaysAfter)} days.`,

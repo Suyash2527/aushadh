@@ -8,7 +8,10 @@ vi.mock("@google/genai", async () => {
   const actual = await vi.importActual<typeof import("@google/genai")>("@google/genai");
   return {
     ...actual,
-    GoogleGenAI: vi.fn(() => ({ models: { generateContent: generateContentMock } })),
+    // A class, because the SDK client is created with `new`.
+    GoogleGenAI: class {
+      models = { generateContent: generateContentMock };
+    },
   };
 });
 
